@@ -244,7 +244,7 @@ GUDIYA_ARMS = {
 
 
 def gudiya(ctx, x, y, s, t, pose="stand", mood="neutral", look=(0.0, 0.0), flip=False, a=1.0, seated=False,
-           coat=False, shake=0.0):
+           coat=False, shake=0.0, uniform=False):
     """Daughter (~17): plum kurta, mustard dupatta, white salwar, two braids, small bindi. coat=True = doctor's
     white coat with a stethoscope (the dream)."""
     def draw():
@@ -258,7 +258,7 @@ def gudiya(ctx, x, y, s, t, pose="stand", mood="neutral", look=(0.0, 0.0), flip=
                 limb(ctx, [(side * 42, -320), (side * 46, -40)], hexc("#F0ECE4"), 50)
                 ell(ctx, side * 52, -16, 40, 15)
                 ink(ctx, hexc("#C8322A"))
-        body = hexc("#F8F8F8") if coat else hexc("#8A2A5A")
+        body = hexc("#F8F8F8") if coat else (hexc("#2A3A78") if uniform else hexc("#8A2A5A"))
         smooth(ctx, [(-112, -545), (112, -545), (140, -260), (-140, -260)], k=0.12)     # kurta / coat
         ink(ctx, body)
         if coat:
@@ -269,13 +269,17 @@ def gudiya(ctx, x, y, s, t, pose="stand", mood="neutral", look=(0.0, 0.0), flip=
             ctx.set_line_width(6)
             ctx.stroke()
             circle(ctx, 30, -380, 12, hexc("#8A8A8A"))
+        elif uniform:                                                   # school uniform: white shirt + navy pinafore
+            smooth(ctx, [(-70, -545), (70, -545), (40, -470), (-40, -470)], k=0.1)
+            ink(ctx, hexc("#F4F4F0"), 3)
+            line(ctx, [(0, -545), (-18, -470), (0, -440), (18, -470), (0, -545)], hexc("#B8202A"), 6)   # tie
         else:
             smooth(ctx, [(-112, -545), (-30, -545), (120, -300), (70, -280), (-120, -450)], k=0.1)   # dupatta
             ink(ctx, hexc("#E8B020"), 3)
         le, re = GUDIYA_ARMS.get(pose, GUDIYA_ARMS["stand"])
         for sh, (ex, ey, hx, hy) in (((-110, -525), le), ((110, -525), re)):
             hx = hx(t) if callable(hx) else hx
-            sleeve = body
+            sleeve = hexc("#F4F4F0") if uniform else body
             limb(ctx, [sh, (ex, ey), (hx, hy)], SKIN_G, 34)
             limb(ctx, [sh, (lerp(sh[0], ex, 0.6), lerp(sh[1], ey, 0.6))], sleeve, 44)
             if pose != "namaste":

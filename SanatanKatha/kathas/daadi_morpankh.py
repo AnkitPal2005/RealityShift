@@ -391,6 +391,8 @@ def _boy_face(ctx, t, mood, look):
             line(ctx, [(side * 14, -738), (side * 36, -734), (side * 58, -722)], HAIR, 7)   # worried brows
         elif mood == "joy":
             line(ctx, [(side * 14, -744), (side * 36, -752), (side * 58, -744)], HAIR, 7)
+        elif mood == "angry":                                # brows pulled down to the nose (added for papa_se_lada)
+            line(ctx, [(side * 12, -724), (side * 36, -736), (side * 60, -750)], HAIR, 9)
         else:
             line(ctx, [(side * 14, -738), (side * 36, -742), (side * 58, -738)], HAIR, 7)
     ell(ctx, 0, -664, 10, 14)
@@ -405,6 +407,9 @@ def _boy_face(ctx, t, mood, look):
         line(ctx, [(-16, -612), (0, -620), (16, -612)], hexc("#5A2A1E"), 5)
     elif mood == "shock":
         ell(ctx, 0, -616, 11, 14)
+        ink(ctx, hexc("#5A1A10"), 3)
+    elif mood == "angry":                                    # shouting mouth
+        ell(ctx, 0, -616, 22, 12 + 5 * abs(math.sin(t * 10)))
         ink(ctx, hexc("#5A1A10"), 3)
     else:
         line(ctx, [(-14, -616), (14, -616)], hexc("#5A2A1E"), 5)
@@ -427,9 +432,11 @@ def boy(ctx, x, y, s, t, pose="stand", mood="neutral", look=(0.0, 0.0), flip=Fal
         place(ctx, x, y + (150 * s if seated else 0), s, t, flip)
         slump = 30 if pose in ("drop", "tired") else 0
         if not seated:
+            sw = 46 * math.sin(t * 12) if pose == "run" else 0.0   # running stride (added for papa_se_lada)
             for side in (-1, 1):
-                limb(ctx, [(side * 50, -330), (side * 54, -170), (side * 52, -34)], JEANS, 50)
-                ell(ctx, side * 60, -16, 46, 18)
+                limb(ctx, [(side * 50, -330), (side * 54 + side * sw * 0.6, -170), (side * 52 + side * sw, -34)],
+                     JEANS, 50)
+                ell(ctx, side * 60 + side * sw, -16, 46, 18)
                 ink(ctx, hexc("#F0F0F0"))
         rrect(ctx, -118, -360, 236, 50, 14)                  # jeans waist
         ink(ctx, JEANS)
@@ -467,6 +474,11 @@ def boy(ctx, x, y, s, t, pose="stand", mood="neutral", look=(0.0, 0.0), flip=Fal
                     (R, (150, -420), (50 - 24 * math.sin(t * 9 + 1.3), -330))]
         elif pose == "offer":                                # both hands forward holding a plate (papa_karz)
             arms = [(L, (-60, -440), (110, -455)), (R, (170, -430), (200, -455))]
+        elif pose == "point":                                # angry finger pointed forward (papa_se_lada)
+            arms = [(L, (-160, -430), (-170, -340)), (R, (200, -500), (300, -540))]
+        elif pose == "run":                                  # arms pumping (papa_se_lada)
+            k = math.sin(t * 12)
+            arms = [(L, (-170, -440 + 40 * k), (-120, -380 + 70 * k)), (R, (170, -440 - 40 * k), (130, -380 - 70 * k))]
         else:
             arms = [(L, (-150, -420), (-150, -330)), (R, (150, -420), (150, -330))]
         for sh, el, hd in arms:
@@ -519,6 +531,10 @@ def papa(ctx, x, y, s, t, pose="stand", mood="sad", flip=False, a=1.0):
         L, R = (-136, -535), (136, -535)
         if pose == "hug":
             arms = [(L, (-190, -470), (-60, -460)), (R, (190, -470), (60, -470))]
+        elif pose == "point":                                # angry finger (added for papa_se_lada)
+            arms = [(L, (-160, -420), (-150, -320)), (R, (200, -500), (300, -540))]
+        elif pose == "lap":                                  # hands resting on a table (papa_se_lada)
+            arms = [(L, (-170, -430), (-60, -380)), (R, (170, -430), (60, -380))]
         else:
             arms = [(L, (-160, -420), (-150, -320)), (R, (160, -420), (150, -320))]
         for sh, el, hd in arms:
@@ -544,7 +560,12 @@ def papa(ctx, x, y, s, t, pose="stand", mood="sad", flip=False, a=1.0):
             line(ctx, [(-6, -706), (6, -706)], hexc("#2A2A2A"), 5)
             smooth(ctx, [(-44, -652), (0, -664), (44, -652), (34, -638), (0, -646), (-34, -638)])   # moustache
             ink(ctx, hexc("#3A3434"), 2)
-            if mood == "cry":
+            if mood == "angry":                              # brows + shouting mouth (papa_se_lada)
+                for side in (-1, 1):
+                    line(ctx, [(side * 10, -738), (side * 36, -748), (side * 62, -762)], hexc("#3A3434"), 9)
+                ell(ctx, 0, -622, 22, 12 + 5 * abs(math.sin(t * 10)))
+                ink(ctx, hexc("#5A1A10"), 3)
+            elif mood == "cry":
                 line(ctx, [(-16, -620), (0, -628), (16, -620)], hexc("#5A2A1E"), 5)
                 for side in (-1, 1):
                     fu = (t * 0.8 + (0.4 if side > 0 else 0)) % 1

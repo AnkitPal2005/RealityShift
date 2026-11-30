@@ -76,6 +76,10 @@
     big moment (tope / darshan / reveal) for the last story line (payoff in the last 2 s, #2). A sentence that spans
     two scenes stays ONE Kiki line (no "।" at the scene break): `make.py --kiki-export` now joins it and
     `--kiki-split` cuts it at the Whisper word anchor. Save Kiki downloads as WAV (lossless for cutting).
+19. **SHORTS LENGTH FINAL (user, 27 Nov 2026)** - OVERRIDES the lengths in #13 and #14 (full text in root AGENTS.md #19):
+    DR Shorts 22-25 s / 5-6 lines / ~60-66 words; RS Shorts 20-23 s / 5-6 lines / ~52-58 words. Payoff by 18-20 s
+    (AVD is ~20-21 s on both channels), frame 0 = payoff picture, loop ending. Word budget: DR ~0.37 s/word,
+    RS ~0.39 s/word. Never under 20 s, never speed the voice. DR CTA test 28-30 Nov (2 with spoken CTA, 2 without).
 
 ## Voiceover & Shorts Creation Workflow
 
