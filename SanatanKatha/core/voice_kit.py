@@ -52,11 +52,14 @@ def export(name):
         else:
             texts.append(text)
     print(f"Folder: {d}\n")
+    pause_ms = int(getattr(story, "KIKI_PAUSE_MS", 0) or 0)
+    sep = f"\n((⏱={pause_ms}))\n" if pause_ms > 0 else "\n\n"
     for who, texts in by.items():
         p = d / f"kiki_{who}.txt"
-        p.write_text("\n\n".join(texts) + "\n", encoding="utf-8")
+        body = sep.join(texts)
+        p.write_text(body + "\n", encoding="utf-8")
         print(f"--- {who}: {len(texts)} lines -> {p.name}  (save the voice as {who}.mp3)")
-        print("\n\n".join(texts), "\n")
+        print(body, "\n")
 
 
 def speech_frames(a, hop):

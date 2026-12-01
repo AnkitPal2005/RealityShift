@@ -54,12 +54,15 @@ def work(name):
 
 def export(mod, name):
     d = work(name)
+    pause_ms = int(getattr(mod, "KIKI_PAUSE_MS", 150) or 0)
+    sep = f"\n((⏱={pause_ms}))\n" if pause_ms > 0 else "\n"
     total_w = total_c = 0
     print(f"\nKikiVoice text files -> {d}")
     for i, ch in enumerate(mod.CHAPTERS, 1):
-        body = "\n".join(hi for hi, *_ in ch["lines"]) + "\n"
+        lines = [hi for hi, *_ in ch["lines"]]
+        body = sep.join(lines) + "\n"
         (d / f"kiki_ch{i:02d}.txt").write_text(body, encoding="utf-8")
-        w, c = len(body.split()), len(body)
+        w, c = sum(len(x.split()) for x in lines), len(body)
         total_w += w
         total_c += c
         print(f"  kiki_ch{i:02d}.txt  {w:4d} words  {c:5d} chars   ->  save the voice as ch{i:02d}.mp3")
