@@ -162,41 +162,103 @@ def _anat_leg(ctx, hx, hy, kx, ky, ax, ay, skin, pant_col=None):
 
 
 def adult_krishna(ctx, x, y, s, t, pose="stand", flip=False):
-    """7-head athletic adult Shri Krishna with peacock feather, flute, pitambar & divine blue aura."""
+    """7-head athletic adult Shri Krishna with flowing hair, jewellery, Kaumodaki gada & Sudarshan Chakra."""
     def draw():
         ctx.save()
         ctx.translate(x, y)
         ctx.scale(-s if flip else s, s)
         skin = hexc("#3E78CC")
         skin_d = hexc("#26569E")
+        hair_k = hexc("#14192E")
         glow(ctx, 0, -560, 260, GOLD_HI, 0.30)
+
+        # Long dark wavy hair flowing behind shoulders
+        _grad_poly(ctx, [(-56, -845), (-72, -735), (-78, -625), (-52, -620), (52, -620), (78, -625), (72, -735), (56, -845)],
+                   hair_k, hexc("#0A0D1A"), 0, -845, 0, -620, k=0.16)
 
         for sx in (-32, 32):
             _anat_leg(ctx, sx, -430, sx + (3 if sx > 0 else -3), -230, sx + (4 if sx > 0 else -4), -14, skin)
+            # Golden anklets (nupur)
+            rrect(ctx, sx - 14, -30, 28, 10, 4)
+            ink(ctx, GOLD_HI, 2)
+
         _grad_poly(ctx, [(-64, -445), (64, -445), (76, -85), (12, -75), (0, -135), (-12, -75), (-76, -85)],
                    hexc("#FFD54F"), hexc("#E09614"), 0, -445, 0, -75, k=0.1)
-        line(ctx, [(-60, -440), (60, -440)], FIRE_O, 10)
+        # Golden jeweled kamarband (waist belt)
+        rrect(ctx, -64, -456, 128, 22, 6)
+        ink(ctx, GOLD_HI, 2.5)
+        gem(ctx, 0, -445, 8, FIRE_R)
+
+        # Athletic torso
         _grad_poly(ctx, [(-86, -700), (-36, -724), (36, -724), (86, -700), (58, -445), (-58, -445)],
                    skin, skin_d, -50, -720, 60, -445, k=0.1)
-        line(ctx, [(-54, -714), (50, -455)], FIRE_O, 14)
+        # Golden royal necklaces (haars) + Vaijayanti mala
+        ctx.save()
+        rgba(ctx, GOLD_HI)
+        ctx.set_line_width(7)
+        ctx.arc(0, -722, 48, 0.25, math.pi - 0.25)
+        ctx.stroke()
+        rgba(ctx, GOLD)
+        ctx.set_line_width(6)
+        ctx.arc(0, -720, 74, 0.3, math.pi - 0.3)
+        ctx.stroke()
+        ctx.restore()
+        line(ctx, [(-54, -714), (50, -455)], FIRE_O, 12)
+        for i, gc in enumerate((GOLD_HI, FIRE_R, hexc("#69F0AE"), WHITE, GOLD_HI)):
+            u_m = (i + 1) / 6.0
+            gem(ctx, lerp(-50, 46, u_m), lerp(-705, -468, u_m), 5.5, gc)
 
         Ls, Rs = (-86, -688), (86, -688)
         if pose == "bless":
-            _anat_arm(ctx, *Ls, -118, -560, -102, -450, skin)
-            _anat_arm(ctx, *Rs, 128, -610, 118, -735, skin)
+            _anat_arm(ctx, *Ls, -118, -560, -104, -450, skin)
+            _anat_arm(ctx, *Rs, 128, -610, 124, -735, skin)
         elif pose == "command":
-            _anat_arm(ctx, *Ls, -118, -560, -102, -450, skin)
+            _anat_arm(ctx, *Ls, -118, -560, -104, -450, skin)
             _anat_arm(ctx, *Rs, 152, -695, 224, -715, skin)
         elif pose == "flute":
             _anat_arm(ctx, *Ls, -110, -640, -28, -752, skin)
             _anat_arm(ctx, *Rs, 110, -640, 24, -752, skin)
             line(ctx, [(-75, -764), (115, -748)], hexc("#C89038"), 7)
         else:
-            _anat_arm(ctx, *Ls, -114, -565, -98, -455, skin)
-            _anat_arm(ctx, *Rs, 114, -565, 98, -455, skin)
+            _anat_arm(ctx, *Ls, -114, -565, -102, -455, skin)
+            _anat_arm(ctx, *Rs, 114, -565, 102, -455, skin)
 
-        _adult_head(ctx, t, skin, hexc("#14192E"), mood="calm", tilak=True, iris=hexc("#141C3A"))
+        # Golden bajuband (armlets) & wrist kangan
+        for bx in (-104, 104):
+            rrect(ctx, bx - 14, -635, 28, 10, 4)
+            ink(ctx, GOLD_HI, 2)
+        if pose not in ("flute",):
+            for kx, ky in ((-103, -468), (124, -720) if pose == "bless" else ((214, -712) if pose == "command" else (102, -468))):
+                rrect(ctx, kx - 12, ky - 5, 24, 9, 3)
+                ink(ctx, GOLD_HI, 2)
+
+        # Divine Weapons: Kaumodaki Gada in left hand + spinning Sudarshan Chakra above right hand
+        if pose != "flute":
+            # Kaumodaki Gada resting from left hand down to ground
+            line(ctx, [(-104, -465), (-118, -170)], GOLD, 10)
+            ell(ctx, -120, -135, 26, 38)
+            ink(ctx, GOLD_HI, 3)
+            gem(ctx, -120, -135, 8, FIRE_R)
+            # Spinning Sudarshan Chakra above right hand
+            cx_c, cy_c = (132, -792) if pose == "bless" else ((236, -772) if pose == "command" else (128, -515))
+            glow(ctx, cx_c, cy_c, 68, GOLD_HI, 0.55)
+            ctx.save()
+            ctx.translate(cx_c, cy_c)
+            ctx.rotate(t * 5.0)
+            for bi in range(8):
+                ctx.save()
+                ctx.rotate(bi * math.pi / 4)
+                smooth(ctx, [(22, -6), (38, 0), (22, 6)], k=0.05)
+                ink(ctx, GOLD_HI, 1.5)
+                ctx.restore()
+            circle(ctx, 0, 0, 22, FIRE_O)
+            circle(ctx, 0, 0, 12, GOLD_HI)
+            ctx.restore()
+
+        _adult_head(ctx, t, skin, hair_k, mood="calm", tilak=True, iris=hexc("#141C3A"))
         _grad_poly(ctx, [(-44, -858), (-34, -922), (0, -956), (34, -922), (44, -858)], GOLD_HI, GOLD, 0, -956, 0, -858, k=0.08)
+        rrect(ctx, -46, -866, 92, 14, 4)
+        ink(ctx, GOLD_HI, 2)
         gem(ctx, 0, -904, 8, FIRE_R)
         line(ctx, [(16, -935), (42, -1010)], hexc("#4CAF50"), 4)
         ell(ctx, 44, -1018, 18, 28)
