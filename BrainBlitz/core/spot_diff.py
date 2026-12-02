@@ -25,6 +25,8 @@ PUZZLE_END = 10.0
 BEAT_NO = 1   # phonk beat for this Short - give every new Short its own number
 MAG_POS = (705, 300)   # panel-local centre of the magnifier lens on the hard difference
 FONT = "Impact"
+PROMPT_TIMER = "KITNE MILE? 1, 2 YA 3?"
+PROMPT_END = "KITNE MILE? COMMENT KARO"
 
 # (local x, local y, circle r, reveal time, label)
 DIFFS = [
@@ -908,12 +910,12 @@ def draw_frame(ctx, t, sa, sb):
     elif t < 11.0:
         s = ease_out_back((t - PUZZLE_END) / 0.35)
         text_c(ctx, "TIME UP!", W / 2, 128, 110, (1, 0.25, 0.3), sw=14, scale=s)
-        text_c(ctx, "KITNE MILE? 1, 2 YA 3?", W / 2, 208, 52, (1, 1, 1), sw=8,
+        text_c(ctx, PROMPT_TIMER, W / 2, 208, 52, (1, 1, 1), sw=8,
                alpha=clamp((t - PUZZLE_END) / 0.25))
     elif t < 15.5:
         a = 1 - clamp((t - 15.25) / 0.25)
         text_c(ctx, "ANSWER", W / 2, 128, 100, (0.35, 1, 0.55), sw=14, alpha=a)
-        text_c(ctx, "KITNE MILE? COMMENT KARO", W / 2, 208, 52, (1, 1, 1), sw=8, alpha=a)
+        text_c(ctx, PROMPT_END, W / 2, 208, 52, (1, 1, 1), sw=8, alpha=a)
     else:
         puzzle_header(ctx, t, alpha=clamp((t - 15.5) / 0.2))
 
