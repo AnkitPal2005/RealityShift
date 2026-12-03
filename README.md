@@ -70,6 +70,17 @@ Youtube-Agent/                       # workspace root (NOT in git)
 2. **No Accidental Subdirectories**: Never run commands that create nested channel folders (e.g. `RealityShift/RealityShift`). Always `cd` into the channel folder or run relative commands cleanly.
 3. **No Redundant `.venv` in Subfolders**: The machine uses Python 3.12 globally. Do not create virtualenvs in subdirectories.
 
+### Git Workflow (since 3 Dec 2026)
+| Branch | Use |
+|---|---|
+| `dev` | Daily work: every new Short / long video / fix is committed here |
+| `main` | Stable: `dev` is merged in (normal merge, never force-push) when a batch is done and verified |
+| `feature/<name>` | Optional, for a big risky change; branch from `dev`, merge back, then delete the branch |
+
+- Never commit renders, voice files or secrets: `output/`, `.cache/`, `data/growth/auth/`, `data/voice_samples/` are git-ignored.
+- Delete a branch once it is merged. Old unmerged work is kept as a tag, e.g. `archive/monorepo-divya-rahasya` (10 Nov Bhai Dooj / Govardhan Puja / K9 Vajra, old layout).
+- Rules (`../AGENTS.md`, `../PLAN.md`, `../.agents/`) live outside this repo and are not version-controlled.
+
 ---
 
 ## 3. End-to-End Production Protocol (Step-by-Step)
