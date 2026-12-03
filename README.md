@@ -9,49 +9,60 @@
 This repository is an autonomous procedural 2D animation and rendering pipeline for YouTube Shorts (1080x1920, 9:16 vertical).
 Every visual frame is dynamically drawn via code using **PyCairo**, and audio is composed via **NumPy synthesis**, **user-provided KikiVoice voiceover**, and **MoviePy/FFmpeg encoding**.
 
-There are two completely independent channels:
+There are three completely independent channels:
 
 | Channel Folder | YouTube Channel | Topic & Content Style | Entry Point |
 |---|---|---|---|
 | **[`SanatanKatha/`](SanatanKatha/)** | **Divya Rahasya** | Hindu mythology, sacred temple lore, Devta character rigs, Kathavachak storytelling, spiritual bells & flute music | `cd SanatanKatha && python make.py <katha>` |
 | **[`RealityShift/`](RealityShift/)** | **Reality Shift** | Geopolitics, defence technology, strategic corridors, tactical maps, military blueprints, driving pulse & tension music | `cd RealityShift && python make.py <short>` |
+| **[`BrainBlitz/`](BrainBlitz/)** | **Brain Blitz** | Global English puzzle Shorts (BODMAS lanes, shadow, maze, spot-the-difference), phonk beats | `cd BrainBlitz && python games/<puzzle>.py` |
 
-Both channels have isolated engines and output folders so modifying one pipeline will **never** break the other.
+Every channel has an isolated engine and output folder, so modifying one pipeline will **never** break the others.
+Rules and the day-by-day plan live one level up, in the workspace root: `../AGENTS.md`, `../PLAN.md`, `../.agents/skills/`.
 
 ---
 
 ## 2. Directory Architecture & Storage Standards
 
 ```
-Youtube-Generator/
-├── README.md                      # This master guide
-├── AGENTS.md                      # Agent rules & constraints
-├── requirements.txt               # Shared Python packages (pycairo, moviepy, numpy, openai-whisper)
-├── .editorconfig  .gitignore       # Git rules (ignores output/, .cache/, *.log, __pycache__)
-├── .cache/
-│   └── whisper/                   # SHARED WHISPER CACHE (holds small.pt; DO NOT DUPLICATE)
-│
-├── RealityShift/                  # Channel 1: Defence & Geopolitics
-│   ├── make.py                    # Entry point runner
-│   ├── README.md                  # Channel specific notes
-│   ├── core/                      # engine.py, lego.py, delivery.py, policy.py, upload_kit.py, voice_kit.py
-│   ├── data/                      # policy_history.json (tracks shipped styles & YPP history)
-│   ├── shorts/                    # Python script per Short (e.g. arihant.py, imec.py, pinaka.py)
-│   └── output/
-│       ├── preview/               # Visual contact sheets and preview stills
-│       ├── shorts/                # Final deliverables: .mp4, _thumb.png, _upload.md, .json
-│       └── work/<topic>/files/    # Active voiceover audio (narrator.mp3), split clips, texts
-│
-└── SanatanKatha/                  # Channel 2: Divya Rahasya (Mythology)
-    ├── make.py                    # Entry point runner
-    ├── README.md                  # Channel specific notes
-    ├── core/                      # engine.py, devta.py, katha.py, policy.py, upload_kit.py, voice_kit.py
-    ├── data/                      # policy_history.json (tracks shipped styles & YPP history)
-    ├── kathas/                    # Python script per katha (e.g. lepakshi.py, barbarik.py, _template.py)
-    └── output/
-        ├── preview/               # Visual contact sheets and preview stills
-        ├── shorts/                # Final deliverables: .mp4, _thumb.png, _upload.md, .json
-        └── work/<topic>/files/    # Active voiceover audio (narrator.mp3), split clips, texts
+Youtube-Agent/                       # workspace root (NOT in git)
+├── AGENTS.md                        # THE rules (single copy)
+├── PLAN.md                          # THE day-by-day plan (single copy)
+├── .agents/skills/                  # agent skills (divya-short-studio, rs-*, katha-writer, ...)
+└── story-pipeline/                  # all code (git repo)
+    ├── README.md                    # This master guide
+    ├── AGENTS.md  PLAN.md           # pointers to ../AGENTS.md and ../PLAN.md only
+    ├── requirements.txt             # Shared Python packages (pycairo, moviepy, numpy, openai-whisper)
+    ├── .editorconfig  .gitignore     # Git rules (ignores output/, .cache/, *.log, __pycache__)
+    ├── .cache/whisper/              # SHARED WHISPER CACHE (holds small.pt; DO NOT DUPLICATE)
+    ├── growth.py  growth/           # read-only growth/YPP advisor for all 3 channels (see growth/README.md)
+    ├── shorts_auditor.py            # post-render audit, called by make.py
+    ├── visual_qc.py                 # frame QC, called by make.py
+    ├── data/growth/                 # advisor data (auth, cache, reports are git-ignored)
+    │
+    ├── RealityShift/                # Channel 1: Defence & Geopolitics
+    │   ├── make.py  make_long.py    # Entry points (Shorts / long-form)
+    │   ├── core/                    # engine.py, lego.py, longform.py, delivery.py, policy.py, upload_kit.py, voice_kit.py
+    │   ├── shorts/                  # one module per Short (reality_shift*.py = shared helpers: flag, stamp...)
+    │   ├── longform/                # one module per long video
+    │   ├── assets/  data/           # static assets / policy_history.json
+    │   └── output/                  # preview/, shorts/, work/<topic>/files/ (git-ignored)
+    │
+    ├── SanatanKatha/                # Channel 2: Divya Rahasya (Mythology)
+    │   ├── make.py  make_long.py    # Entry points (Shorts / long-form)
+    │   ├── core/                    # engine.py, devta.py, katha.py, longform.py, policy.py, upload_kit.py, voice_kit.py
+    │   ├── kathas/                  # one module per katha (_template.py = starting point)
+    │   ├── longform/                # one module per long video
+    │   ├── tools/                   # one-off helpers (e.g. create_3d_master_thumbnail.py)
+    │   ├── assets/  data/
+    │   └── output/                  # git-ignored
+    │
+    └── BrainBlitz/                  # Channel 3: Brain Blitz (global English puzzles)
+        ├── core/                    # shared engine only: lanes.py, spot_diff.py, beats.py, phonk.py
+        ├── games/                   # one module per puzzle Short (lanes_02.py, shadow_03.py, ...)
+        ├── tools/                   # setup_pipeline.py (one-time SFX/asset setup)
+        ├── assets/                  # audio/, images/, realistic/
+        └── output/                  # git-ignored
 ```
 
 ### Critical Storage Rules (Never Violate)

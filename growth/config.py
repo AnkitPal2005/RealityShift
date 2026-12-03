@@ -20,7 +20,7 @@ CHANNELS = {
            "language": "hinglish", "kind": "katha"},
     "rs": {"name": "RealityShift", "root": PIPELINE / "RealityShift", "modules": "shorts",
            "language": "hinglish", "kind": "facts"},
-    "bb": {"name": "Brain Blitz", "root": PIPELINE / "BrainBlitz", "modules": "core",
+    "bb": {"name": "Brain Blitz", "root": PIPELINE / "BrainBlitz", "modules": "games",
            "language": "english", "kind": "puzzle"},
 }
 

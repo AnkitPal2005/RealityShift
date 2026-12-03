@@ -133,6 +133,178 @@ def _adult_head(ctx, t, skin, hair_c, mood="calm", blindfold=False, tilak=False,
         ctx.stroke()
 
 
+def _lotus_eye(ctx, x, y, side, look=0.0):
+    """Big lotus-shaped eye (kamal nayan): kajal line with a lifted outer wing, lashes, dark iris, two highlights."""
+    w, h = 13.5, 8.0
+    ix_, iy_ = x - side * w, y + 1.5                       # inner corner (towards the nose)
+    ox_, oy_ = x + side * w, y - 3.0                       # outer corner, lifted
+    ctx.move_to(ix_, iy_)
+    ctx.curve_to(x - side * w * 0.35, y - h * 1.35, x + side * w * 0.55, y - h * 1.25, ox_, oy_)
+    ctx.curve_to(x + side * w * 0.4, y + h * 0.85, x - side * w * 0.45, y + h * 0.95, ix_, iy_)
+    ctx.close_path()
+    path = ctx.copy_path()
+    rgba(ctx, (0.98, 0.97, 0.95))
+    ctx.fill()
+    ctx.save()
+    ctx.append_path(path)
+    ctx.clip()
+    ix = x + look * w * 0.3
+    circle(ctx, ix, y - 1, h * 1.0, hexc("#2A1630"))
+    circle(ctx, ix, y - 1, h * 0.55, hexc("#0B0710"))
+    circle(ctx, ix - 2.6, y - 3.8, h * 0.28, WHITE, 0.95)
+    circle(ctx, ix + 2.4, y + 1.6, h * 0.13, WHITE, 0.8)
+    ctx.restore()
+    ctx.move_to(ix_, iy_)                                  # kajal on the upper lid + wing
+    ctx.curve_to(x - side * w * 0.35, y - h * 1.35, x + side * w * 0.55, y - h * 1.25, ox_, oy_)
+    ctx.line_to(ox_ + side * 6, oy_ - 5)
+    rgba(ctx, hexc("#0E0A14"))
+    ctx.set_line_width(3.4)
+    ctx.stroke()
+    ctx.move_to(ox_, oy_)                                  # soft lower lid
+    ctx.curve_to(x + side * w * 0.4, y + h * 0.85, x - side * w * 0.45, y + h * 0.95, ix_, iy_)
+    rgba(ctx, hexc("#0E0A14"), 0.7)
+    ctx.set_line_width(1.6)
+    ctx.stroke()
+    for k in range(3):                                     # lashes at the outer half
+        u = 0.55 + 0.18 * k
+        lx = lerp(x, ox_, u)
+        ly = y - h * (1.05 - 0.5 * u)
+        line(ctx, [(lx, ly), (lx + side * 3.5, ly - 4.5)], hexc("#0E0A14"), 1.6)
+    ctx.move_to(x - side * w * 0.7, y - h * 1.35)          # eyelid crease
+    ctx.curve_to(x - side * w * 0.1, y - h * 2.0, x + side * w * 0.6, y - h * 1.8, x + side * w * 1.05, y - h * 0.9)
+    rgba(ctx, hexc("#1E3F7A"), 0.45)
+    ctx.set_line_width(1.4)
+    ctx.stroke()
+
+
+def _mor_pankh(ctx, x, y, ang, s=1.0):
+    """Mor-pankh: thin quill, feathery green vane, the blue-teal-gold eye."""
+    ctx.save()
+    ctx.translate(x, y)
+    ctx.rotate(ang)
+    ctx.scale(s, s)
+    line(ctx, [(0, 70), (0, -40)], hexc("#C8B070"), 3)
+    for k in range(14):                                    # barbs
+        yy = 60 - k * 7
+        spread = 10 + 14 * math.sin(math.pi * k / 13)
+        for side in (-1, 1):
+            line(ctx, [(0, yy), (side * spread, yy - 10)], hexc("#3FAF5A"), 1.6, 0.85)
+    g = cairo.RadialGradient(0, -38, 2, 0, -38, 30)
+    g.add_color_stop_rgb(0, *hexc("#2BB673"))
+    g.add_color_stop_rgb(1, *hexc("#127A4A"))
+    ell(ctx, 0, -38, 22, 30)
+    ctx.set_source(g)
+    ctx.fill()
+    ell(ctx, 0, -40, 15, 20)
+    rgba(ctx, hexc("#C9A227"))
+    ctx.fill()
+    ell(ctx, 0, -41, 11, 15)
+    rgba(ctx, hexc("#1FA3A0"))
+    ctx.fill()
+    ell(ctx, 0, -42, 7, 9.5)
+    rgba(ctx, hexc("#0F3D9E"))
+    ctx.fill()
+    ell(ctx, 0, -43, 3.5, 4.5)
+    rgba(ctx, hexc("#0A0A2A"))
+    ctx.fill()
+    ctx.restore()
+
+
+def _sundar_krishna_head(ctx, t, hair_k, look=0.0):
+    """Beautiful Shri Krishna face (user, 3 Dec 2026: 'sundar shakal'): soft oval face with a luminous blue gradient,
+    lotus eyes with kajal, gentle arched brows, rosy cheeks, a warm smile, Vaishnav tilak, makara kundal, curled
+    side locks, an ornate jewelled mukut and a full mor-pankh. Drawn ~12% larger around the neck."""
+    ctx.save()
+    ctx.translate(0, -744)
+    ctx.scale(1.12, 1.12)
+    ctx.translate(0, 744)
+    skin_l, skin, skin_d = hexc("#78AEEE"), hexc("#4A86D8"), hexc("#2C5FAE")
+    _grad_poly(ctx, [(-18, -772), (-15, -716), (15, -716), (18, -772)], skin_d, skin, 0, -772, 0, -716, k=0.1)
+    for side in (-1, 1):                                   # curled side locks falling past the ears
+        _poly_ink(ctx, [(side * 38, -852), (side * 58, -826), (side * 60, -790), (side * 68, -752), (side * 60, -708),
+                        (side * 46, -716), (side * 48, -756), (side * 44, -800), (side * 34, -830)], hair_k, w=1.4)
+        for k in range(3):                                 # soft wave highlights in the locks
+            ctx.move_to(side * 50, -800 + 28 * k)
+            ctx.curve_to(side * 58, -806 + 28 * k, side * 62, -794 + 28 * k, side * 56, -786 + 28 * k)
+            rgba(ctx, hexc("#3A4A80"), 0.6)
+            ctx.set_line_width(1.6)
+            ctx.stroke()
+    for side in (-1, 1):                                   # ears + makara kundal
+        _poly_ink(ctx, [(side * 43, -814), (side * 52, -820), (side * 51, -790), (side * 42, -786)], skin_d, w=1.4)
+        circle(ctx, side * 49, -780, 5, GOLD_HI)
+        smooth(ctx, [(side * 49, -776), (side * 58, -766), (side * 49, -750), (side * 40, -766)], k=0.2)
+        ink(ctx, GOLD, 1.6)
+        gem(ctx, side * 49, -765, 3.6, FIRE_R)
+    smooth(ctx, [(-44, -832), (-46, -800), (-38, -772), (-20, -753), (0, -748), (20, -753), (38, -772), (46, -800),
+                 (44, -832), (30, -864), (-30, -864)], k=0.16)                       # soft oval face
+    g = cairo.RadialGradient(-12, -818, 6, 0, -804, 66)
+    g.add_color_stop_rgb(0, *skin_l)
+    g.add_color_stop_rgb(0.6, *skin)
+    g.add_color_stop_rgb(1, *skin_d)
+    ctx.set_source(g)
+    ctx.fill_preserve()
+    rgba(ctx, hexc("#1A2E5A"), 0.5)
+    ctx.set_line_width(1.8)
+    ctx.stroke()
+    for side in (-1, 1):                                   # rosy cheeks
+        ell(ctx, side * 26, -786, 11, 6.5)
+        rgba(ctx, (1.0, 0.5, 0.62), 0.24)
+        ctx.fill()
+    _poly_ink(ctx, [(-47, -826), (-50, -860), (-26, -886), (0, -890), (26, -886), (50, -860), (47, -826),
+                    (36, -844), (18, -858), (0, -850), (-18, -858), (-36, -844)], hair_k, w=1.4)   # parted fringe
+    for side in (-1, 1):                                   # gentle arched brows
+        ctx.move_to(side * 7, -823)
+        ctx.curve_to(side * 13, -831, side * 27, -832, side * 34, -824)
+        rgba(ctx, hair_k)
+        ctx.set_line_width(2.6)
+        ctx.stroke()
+        _lotus_eye(ctx, side * 19, -808, side, look)
+    ctx.move_to(-1, -800)                                  # small soft nose
+    ctx.curve_to(-3, -793, -4, -789, 0, -788)
+    ctx.curve_to(2, -788, 3, -789, 4, -790)
+    rgba(ctx, skin_d)
+    ctx.set_line_width(1.8)
+    ctx.stroke()
+    ctx.move_to(-13, -780)                                 # warm smile: corners lifted, soft lower lip
+    ctx.curve_to(-7, -778, -3, -777, 0, -777)
+    ctx.curve_to(3, -777, 7, -778, 13, -780)
+    ctx.curve_to(8, -769, -8, -769, -13, -780)
+    ctx.close_path()
+    rgba(ctx, hexc("#B8364F"))
+    ctx.fill()
+    ctx.move_to(-9, -775.5)
+    ctx.curve_to(-4, -769.5, 4, -769.5, 9, -775.5)
+    ctx.close_path()
+    rgba(ctx, hexc("#E27A92"))
+    ctx.fill()
+    for side in (-1, 1):
+        ctx.move_to(side * 13, -780)
+        ctx.curve_to(side * 15, -781, side * 16, -783, side * 16, -784)
+        rgba(ctx, hexc("#2C5FAE"))
+        ctx.set_line_width(1.4)
+        ctx.stroke()
+    ctx.move_to(-5, -858)                                  # Vaishnav urdhva-pundra tilak
+    ctx.line_to(-5, -836)
+    ctx.curve_to(-5, -830, 5, -830, 5, -836)
+    ctx.line_to(5, -858)
+    rgba(ctx, (1.0, 0.95, 0.82))
+    ctx.set_line_width(2.6)
+    ctx.stroke()
+    line(ctx, [(0, -855), (0, -838)], FIRE_R, 2.4)
+    _mor_pankh(ctx, 34, -985, 0.42, s=1.15)                 # behind the mukut, rising above it
+    _grad_poly(ctx, [(-46, -858), (-40, -900), (-24, -918), (-14, -940), (0, -966), (14, -940), (24, -918),
+                     (40, -900), (46, -858)], GOLD_HI, GOLD, 0, -966, 0, -858, k=0.06)   # ornate mukut
+    rrect(ctx, -48, -868, 96, 15, 5)
+    ink(ctx, GOLD_HI, 2)
+    for k in range(9):
+        circle(ctx, -40 + 10 * k, -860.5, 2.8, WHITE, 0.95)                         # pearl row
+    gem(ctx, 0, -912, 8, FIRE_R)
+    for side in (-1, 1):
+        gem(ctx, side * 24, -896, 5, hexc("#2BB673"))
+    circle(ctx, 0, -968, 5, GOLD_HI)
+    ctx.restore()
+
+
 def _anat_arm(ctx, sx, sy, ex, ey, hx, hy, skin, w_top=22, w_mid=17, w_wrist=11, sleeve_col=None):
     """Tapered anatomical arm (bicep -> forearm -> wrist -> articulated hand)."""
     skin_d = hexc("#A87352") if skin[0] > 0.5 else hexc("#26569E")
@@ -161,8 +333,9 @@ def _anat_leg(ctx, hx, hy, kx, ky, ax, ay, skin, pant_col=None):
     _poly_ink(ctx, [(ax - 16, ay), (ax + 24, ay - 2), (ax + 28, ay + 12), (ax - 18, ay + 12)], hexc("#4A2E1B"), w=1.8)
 
 
-def adult_krishna(ctx, x, y, s, t, pose="stand", flip=False):
-    """7-head athletic adult Shri Krishna with flowing hair, jewellery, Kaumodaki gada & Sudarshan Chakra."""
+def adult_krishna(ctx, x, y, s, t, pose="stand", flip=False, face="sundar"):
+    """7-head athletic adult Shri Krishna with flowing hair, jewellery, Kaumodaki gada & Sudarshan Chakra.
+    face: "sundar" (default since 3 Dec 2026, lotus eyes + smile) | "classic" (the original stern face)."""
     def draw():
         ctx.save()
         ctx.translate(x, y)
@@ -255,6 +428,10 @@ def adult_krishna(ctx, x, y, s, t, pose="stand", flip=False):
             circle(ctx, 0, 0, 12, GOLD_HI)
             ctx.restore()
 
+        if face == "sundar":
+            _sundar_krishna_head(ctx, t, hair_k)
+            ctx.restore()
+            return
         _adult_head(ctx, t, skin, hair_k, mood="calm", tilak=True, iris=hexc("#141C3A"))
         _grad_poly(ctx, [(-44, -858), (-34, -922), (0, -956), (34, -922), (44, -858)], GOLD_HI, GOLD, 0, -956, 0, -858, k=0.08)
         rrect(ctx, -46, -866, 92, 14, 4)

@@ -170,10 +170,8 @@ def _outputs(root: Path, name: str, outputs) -> tuple[Optional[Path], Optional[f
 def _module_files(ch: str) -> list[Path]:
     cfg = CHANNELS[ch]
     d = cfg["root"] / cfg["modules"]
-    files = [p for p in d.glob("*.py") if not p.stem.startswith("_")]
-    if ch == "bb":   # puzzle modules only, not the shared engine files
-        files = [p for p in files if re.match(r"(lanes_\d+|spot_diff_\d+)", p.stem)]
-    return files
+    # BrainBlitz keeps its shared engine in core/ and only puzzle modules in games/, so no filter is needed.
+    return [p for p in d.glob("*.py") if not p.stem.startswith("_")]
 
 
 def load_channel(ch: str) -> list[Short]:
