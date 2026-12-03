@@ -338,10 +338,11 @@ def run(name, eng=None):
     write_alignment(story, final)
     total = sum(s["dur"] for s in engine.SCENES)
     upload_kit.build(story, final, total)
-    from core.policy import MAX_SECONDS
-    if total > MAX_SECONDS:   # LENGTH LOCK (user, 19 Nov 2026): a Short over 25 s is never "done"
-        raise SystemExit(f"[LENGTH LOCK] FAILED: {final.name} is {total:.1f}s - max {MAX_SECONDS:.0f}s. "
-                         f"Cut the script (<= 68 words) and record the voice again. Do NOT upload this file.")
+    from core.policy import MAX_SECONDS, MAX_WORDS
+    lim = getattr(story, "LENGTH_TEST_SECONDS", MAX_SECONDS)   # one-off user-approved length test may raise it
+    if total > lim:   # LENGTH LOCK (user, 23 Nov 2026): a Short over 45 s is never "done"
+        raise SystemExit(f"[LENGTH LOCK] FAILED: {final.name} is {total:.1f}s - max {lim:.0f}s. "
+                         f"Cut the script (<= {MAX_WORDS} words) and record the voice again. Do NOT upload this file.")
     return final
 
 
