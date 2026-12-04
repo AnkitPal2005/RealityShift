@@ -258,9 +258,9 @@ def caption(ctx, sc, tl, hot):
     x = -total / 2
     for k, (w, ww) in enumerate(zip(words, ws)):
         u = tl - start + 0.03 - 0.07 * k
-        if u < 0:
+        if u <= 0:
             break
-        pop = ease_out_back(clamp(u / 0.22))
+        pop = max(0.001, ease_out_back(clamp(u / 0.22)))
         c = hot.get(w.strip(PUNCT + ".—"), hexc("#FFF4E0"))
         ctx.save()
         ctx.translate(x + ww / 2, 0)
