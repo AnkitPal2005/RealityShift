@@ -1,13 +1,13 @@
-"""28 Din, 28 Geeta Niyam - Day 15: Maa Ka Diya (~24s, 8 scenes, loop).
+"""28 Din, 28 Geeta Niyam - Day 15: Maa Ka Diya (~24s, 8 scenes / 15 shots, loop). New shaded art, 16 Dec 2026.
 
-  1. diya    - The question: Ankit about to give up; Maa shelters one flame, Shri Krishna's golden form between them
-  2. geeta   - Today's niyam is for you: scattered lights gather into one beam that reaches the star
-  3. bechne  - Ankit walks to the door to sell his books
-  4. aandhi  - The window bursts open, the row of diyas dies one by one
-  5. maa     - In the dark: two hands around the last flame, then Maa's face in its light
-  6. jale    - Her hands glow hot, a tear falls, she does not let go; the books slip from Ankit's hand
-  7. kanha   - Shri Krishna's golden hands close over Maa's hands; every diya lights again
-  8. jud     - Maa's hand on Ankit's head, his book open, Shri Krishna smiling behind them; loop
+  1. diya    - Maa shelters one flame, Shri Krishna behind her, Ankit turning away -> his tears over the FAIL result
+  2. geeta   - Shri Krishna above the clouds with the open Geeta -> his face: this niyam is for you
+  3. bechne  - Ankit walks out with his tied-up books, Maa watching from behind
+  4. aandhi  - The storm bursts through the window -> five lamps die one by one
+  5. maa     - Two hands around a trembling flame -> Maa's face in its light
+  6. jale    - The hands glow red -> Maa, crying, refuses to let go -> the books slip from Ankit's hand
+  7. kanha   - Shri Krishna's hands close over hers -> the whole home lights up
+  8. jud     - Maa's hand on his head -> Ankit with his open book, Shri Krishna behind them; loop
 """
 
 import math
@@ -21,25 +21,26 @@ if str(_ROOT) not in sys.path:
 import cairo
 
 from core.katha import *  # noqa: F401,F403
-from core.engine import ease_in_out, rnd  # noqa: F401
+from core.engine import ease_in_out, ease_out_back, rnd  # noqa: F401
 from core.hook_text import hook_text
+from core import murti as m
+from core import parivar as p
 import core.devta as dv
-from core.devta import ell, gem, group, ink, smooth  # noqa: F401
+from core.kurukshetra import cloud
+from core.murti import GOLD_L, soft
 
-from kathas.daadi_morpankh import FEET, home_altar
+from kathas.daadi_morpankh import FEET
 from kathas.eklavya_krishna import sparkle_burst as _sparkle
-from kathas.geeta_niyam_01_phone import GOLD_A, SAFF, ankit
-from kathas.geeta_niyam_07_fal import _contact_shadow, _film_grain
-from kathas.geeta_niyam_11_faisla import golden_krishna
-from kathas.geeta_niyam_13_uthna import ankit_body
-from kathas import maa_papa_mannat as ghar_log
-from longform.mahabharat_3_shrap import _anat_arm, _grad_poly, _sundar_krishna_head, adult_krishna
+from kathas.geeta_niyam_01_phone import GOLD_A, SAFF
+from kathas.geeta_niyam_07_fal import _film_grain
 
 TOPIC = "28 DIN 28 GEETA NIYAM DAY 15 APNE SAPNE PAR TIKNA"
 OUTPUTS = {"edge": "geeta_niyam_15_sapna_short.mp4", "files": "geeta_niyam_15_sapna_short.mp4"}
-MUSIC_STYLE = "ambient"
-MUSIC_BPM = 82
-MUSIC_VOLUME = 0.11
+FULL_BLEED = True
+MUSIC_STYLE = "puranik"    # sweet bansuri + santoor + tanpura
+MUSIC_BPM = 66
+MUSIC_VOLUME = 0.20
+SFX_SCALE = 0.6
 TAIL_PAD = 0.35
 MAX_GAP = 0.45
 KIKI_PAUSE_MS = 150
@@ -54,24 +55,24 @@ SOURCES = [
 SPEC = [
     {
         "key": "diya", "text": "",
-        "visual": "Storm night: Ankit with tied books, Maa sheltering one flame, Shri Krishna's golden form between them",
+        "visual": "Maa shelters one flame with Shri Krishna behind her, Ankit turns away; close-up of his tears over a FAIL result",
         "vo": [("build", [("क्या आप बार बार फेल होकर,", "KYA AAP BAAR BAAR FAIL HOKAR,"),
                           ("अपना सपना छोड़ने वाले हो।", "APNA SAPNA CHHODNE WALE HO.")], 0.04)],
     },
     {
         "key": "geeta", "text": "",
-        "visual": "Night sky: scattered lights gather into one beam that reaches the star, Krishna blessing",
+        "visual": "Shri Krishna above dawn clouds with the open Geeta; close-up of his face",
         "vo": [("awe", [("तो आज का पंद्रहवां गीता नियम,", "TO AAJ KA 15VA GEETA NIYAM,"),
                         ("आपके लिए है।", "AAPKE LIYE HAI.")], 0.04)],
     },
     {
         "key": "bechne", "text": "",
-        "visual": "Evening room: Ankit carries his tied-up books to the door, Krishna watching behind him",
+        "visual": "Ankit walks towards us with his tied-up books, Maa watches from the home temple",
         "vo": [("tell", [("अंकित किताबें बेचने निकला,", "ANKIT KITABEIN BECHNE NIKLA,")], 0.04)],
     },
     {
         "key": "aandhi", "text": "",
-        "visual": "The window bursts open and the row of diyas dies one by one",
+        "visual": "The storm bursts through the window; five lamps die one by one",
         "vo": [("low", [("तो आंधी में", "TO AANDHI MEIN"),
                         ("सारे दीये बुझ गए।", "SAARE DIYE BUJH GAYE.")], 0.04)],
     },
@@ -84,20 +85,20 @@ SPEC = [
     },
     {
         "key": "jale", "text": "",
-        "visual": "Her hands glow hot, a tear falls but she holds on; the books slip from Ankit's hand",
+        "visual": "Her hands glow red; Maa cries but holds on; the books slip from Ankit's hand",
         "vo": [("awe", [("हाथ जल रहे थे,", "HAATH JAL RAHE THE,"),
                         ("पर वो बोली तेरा दीया", "PAR VO BOLI TERA DIYA"),
                         ("नहीं बुझने दूंगी।", "NAHI BUJHNE DOONGI.")], 0.04)],
     },
     {
         "key": "kanha", "text": "",
-        "visual": "Shri Krishna's golden hands close over Maa's hands; all the diyas light up again",
+        "visual": "Shri Krishna's hands close over Maa's hands; the whole home lights up",
         "vo": [("awe", [("तब कान्हा बोले,", "TAB KANHA BOLE,"),
                         ("अपने सपने पर टिके रहो।", "APNE SAPNE PAR TIKE RAHO.")], 0.04)],
     },
     {
         "key": "jud", "text": "",
-        "visual": "Maa's hand on Ankit's head, his book open, Shri Krishna smiling behind them; cross-fade to Scene 1",
+        "visual": "Maa's hand on Ankit's head; his book open, Shri Krishna behind them; cross-fade to Scene 1",
         "vo": [("punch", [("माँ के लिए जीतना है,", "MAA KE LIYE JEETNA HAI,"),
                           ("तो हमारे साथ जुड़ जाओ।", "TO HAMARE SAATH JUD JAO.")], 0.04)],
     },
@@ -112,7 +113,6 @@ HOT = hot_words({
 })
 
 FY = FEET + 10
-SKIN_K = hexc("#3E78CC")
 
 
 def sparkle_burst(ctx, x, y, u, **kw):
@@ -120,555 +120,408 @@ def sparkle_burst(ctx, x, y, u, **kw):
         _sparkle(ctx, x, y, u, **kw)
 
 
-def vgrad(ctx, stops, y1=H):
-    g = cairo.LinearGradient(0, 0, 0, y1)
-    for at, c in stops:
-        g.add_color_stop_rgb(at, *(hexc(c) if isinstance(c, str) else c))
-    ctx.set_source(g)
-    ctx.rectangle(-200, -200, W + 400, H + 400)
-    ctx.fill()
-
-
-def zoomed(ctx, z, cx, cy):
-    ctx.translate(cx, cy)
+def camera(ctx, z, fx=540, fy=700, sx=None, sy=None):
+    """World point (fx, fy) lands on screen point (sx, sy) at zoom z."""
+    ctx.translate(fx if sx is None else sx, fy if sy is None else sy)
     ctx.scale(z, z)
-    ctx.translate(-cx, -cy)
+    ctx.translate(-fx, -fy)
 
 
-# =============================================================================
-# Props
-# =============================================================================
-def flame_lamp(ctx, x, y, s, t, lit=1.0, wind=0.0, halo=0.6):
-    """Brass diya; lit 0..1 = flame size (0 leaves a thread of smoke), wind bends the flame."""
-    ctx.save()
-    ctx.translate(x, y)
-    ctx.scale(s, s)
-    if lit > 0.02:
-        glow(ctx, 0, -40, 190 if halo > 0.5 else 80, hexc("#FFB84A"), halo * lit)
-    else:
-        for k in range(5):
-            q = (t * 0.5 + k / 5) % 1
-            circle(ctx, 18 * wind * q * 3 + 6 * math.sin(q * 7 + k), -20 - 90 * q, 4 + 7 * q, hexc("#B8B8C8"), 0.35 * (1 - q))
-    smooth(ctx, [(-52, -12), (-38, 18), (0, 28), (38, 18), (52, -12), (0, -4)], k=0.16)
-    g = cairo.LinearGradient(0, -12, 0, 28)
-    g.add_color_stop_rgb(0, *hexc("#F2B84A"))
-    g.add_color_stop_rgb(1, *hexc("#8A4A16"))
-    ctx.set_source(g)
+def shade(ctx, c, a):
+    ctx.rectangle(-400, -400, W + 800, H + 800)
+    rgba(ctx, hexc(c), a)
     ctx.fill()
-    ell(ctx, 0, -11, 50, 9)
-    rgba(ctx, hexc("#FFE09A"))
-    ctx.fill()
-    if lit > 0.02:
-        lean = 26 * wind + 4 * math.sin(t * 13)
-        for w, h, c in ((17, 74, "#FF7A1A"), (11, 52, "#FFC83A"), (5, 28, "#FFFBE0")):
-            hh = h * lit * (1 + 0.05 * math.sin(t * 17 + w))
-            ctx.move_to(-w, -16)
-            ctx.curve_to(-w * 1.5, -16 - hh * 0.5, lean * 0.4, -16 - hh * 0.7, lean, -16 - hh)
-            ctx.curve_to(lean * 0.5 + w * 0.6, -16 - hh * 0.6, w * 1.5, -16 - hh * 0.4, w, -16)
-            ctx.close_path()
-            rgba(ctx, hexc(c), 0.96)
-            ctx.fill()
-    ctx.restore()
-
-
-def pedestal(ctx, x, top, w=210):
-    """Carved marble stand of the home temple."""
-    _grad_poly(ctx, [(x - w * 0.36, top + 20), (x + w * 0.36, top + 20), (x + w * 0.44, FEET + 10), (x - w * 0.44, FEET + 10)],
-               hexc("#E8D8C8"), hexc("#7A6258"), x - w / 2, 0, x + w / 2, 0, k=0.01)
-    for yy, ww, hh in ((top, w, 26), (top + 34, w * 0.84, 14), (FEET - 26, w * 1.06, 36)):
-        rrect(ctx, x - ww / 2, yy, ww, hh, 5)
-        g = cairo.LinearGradient(0, yy, 0, yy + hh)
-        g.add_color_stop_rgb(0, *hexc("#FFF2E0"))
-        g.add_color_stop_rgb(1, *hexc("#A88A78"))
-        ctx.set_source(g)
-        ctx.fill()
-    dv.lotus(ctx, x, top + 190, 0.5, c=hexc("#D8A24A"))
-
-
-def book_bundle(ctx, x, y, s=1.0, ang=0.0):
-    """Books tied with a red thread, hanging from the hand at (x, y)."""
-    ctx.save()
-    ctx.translate(x, y)
-    ctx.rotate(ang)
-    ctx.scale(s, s)
-    line(ctx, [(0, 0), (-28, 34)], hexc("#C8283A"), 5)
-    line(ctx, [(0, 0), (28, 34)], hexc("#C8283A"), 5)
-    for k, (c, w) in enumerate((("#3E7AB8", 128), ("#D8963A", 116), ("#4E9A6A", 132), ("#8A4A8E", 120))):
-        rrect(ctx, -w / 2, 34 + 25 * k, w, 24, 4)
-        rgba(ctx, hexc(c))
-        ctx.fill()
-        rrect(ctx, w / 2 - 12, 37 + 25 * k, 12, 18, 2)
-        rgba(ctx, hexc("#FFF6E0"))
-        ctx.fill()
-    for xx in (-28, 28):
-        line(ctx, [(xx, 34), (xx, 134)], hexc("#C8283A"), 5)
-    ctx.restore()
-
-
-def open_book(ctx, x, y, s, u, t):
-    """Book on the desk: u 0 closed -> 1 open with lit pages."""
-    ctx.save()
-    ctx.translate(x, y)
-    ctx.scale(s, s)
-    if u > 0.1:
-        glow(ctx, 0, -20, 200, GOLD_A, 0.5 * u)
-    for side in (-1, 1):
-        w = lerp(0.2, 1.0, u) if side < 0 else 1.0
-        _grad_poly(ctx, [(0, 4), (side * 118 * w, -16), (side * 124 * w, 14), (0, 30)], hexc("#3E7AB8"), hexc("#1E4678"),
-                   0, -20, 0, 30, k=0.02)
-        _grad_poly(ctx, [(0, -8), (side * 54 * w, -30), (side * 112 * w, -24), (side * 114 * w, 4), (side * 54 * w, 0), (0, 20)],
-                   hexc("#FFFBEA"), hexc("#E8D2A0"), 0, -30, 0, 20, k=0.08)
-        if u > 0.6:
-            for k in range(3):
-                line(ctx, [(side * 18, -6 + 7 * k), (side * 56, -21 + 7 * k), (side * 98, -18 + 7 * k)], hexc("#A89068"), 2)
-    ctx.restore()
-
-
-# =============================================================================
-# Shri Krishna sheltering the flame
-# =============================================================================
-def shelter_krishna(ctx, x, y, s, t, a=1.0, warm=1.0, arms=True):
-    """7-head Shri Krishna, both hands cupped around a flame that stands at local (0, -530)."""
-    def draw():
-        ctx.save()
-        ctx.translate(x, y)
-        ctx.scale(s, s)
-        glow(ctx, 0, -640, 380, GOLD_A, 0.45 * warm)
-        _grad_poly(ctx, [(-58, -850), (-82, -730), (-88, -600), (-54, -590), (54, -590), (88, -600), (82, -730), (58, -850)],
-                   hexc("#14192E"), hexc("#0A0D1A"), 0, -850, 0, -590, k=0.16)
-        _grad_poly(ctx, [(-64, -445), (64, -445), (86, -40), (-86, -40)], hexc("#FFD54F"), hexc("#E09614"), 0, -445, 0, -40, k=0.06)
-        for k in range(-2, 3):
-            line(ctx, [(k * 18, -440), (k * 28, -50)], hexc("#C07A10"), 3, 0.6)
-        _grad_poly(ctx, [(-88, -700), (-36, -724), (36, -724), (88, -700), (60, -445), (-60, -445)],
-                   hexc("#4A8AE0"), hexc("#26569E"), -50, -720, 60, -445, k=0.1)
-        _grad_poly(ctx, [(-88, -702), (-50, -720), (70, -470), (58, -440), (34, -446)], hexc("#FFC93A"), hexc("#D88A14"),
-                   -80, -700, 60, -445, k=0.06)                                                 # pitambar over the shoulder
-        rrect(ctx, -66, -458, 132, 22, 6)
-        ink(ctx, GOLD_A, 2.5)
-        for r, w in ((46, 7), (72, 6)):
-            ctx.new_sub_path()
-            ctx.arc(0, -722, r, 0.28, math.pi - 0.28)
-            rgba(ctx, GOLD_A)
-            ctx.set_line_width(w)
-            ctx.stroke()
-        _sundar_krishna_head(ctx, t, hexc("#14192E"))
-        for side in (-1, 1) if arms else ():
-            ex, ey, hx, hy = side * 148, -590, side * 64, -548
-            _anat_arm(ctx, side * 86, -688, ex, ey, hx, hy, SKIN_K)
-            circle(ctx, lerp(ex, hx, 0.74), lerp(ey, hy, 0.74), 14, GOLD_A)
-            rrect(ctx, side * 116 - 16, -650, 32, 11, 4)
-            rgba(ctx, GOLD_A)
-            ctx.fill()
-        ctx.restore()
-
-    group(ctx, a, draw)
-
-
-# =============================================================================
-# The room
-# =============================================================================
-def ghar(ctx, t, dark=0.0, wind=0.0, bolt=0.0, win=True):
-    """Small-town room: arched niche wall, barred window with curtains that blow in. dark 0 evening -> 1 storm night."""
-    def mix(c1, c2):
-        a1, a2 = hexc(c1), hexc(c2)
-        return tuple(lerp(a1[i], a2[i], dark) for i in range(3))
-
-    vgrad(ctx, ((0, mix("#3E6A72", "#101C2E")), (0.55, mix("#6E9A90", "#1C3042")), (1, mix("#2A3A38", "#0A1018"))))
-    for k in range(7):                                                                        # stencil border on the wall
-        dv.lotus(ctx, 60 + 160 * k, 262, 0.22, c=mix("#E8C878", "#3A4A5A"))
-    line(ctx, [(-100, 290), (W + 100, 290)], mix("#E8C878", "#3A4A5A"), 5)
-    if win:
-        x0, y0, w, h = 60, 360, 250, 330
-        rrect(ctx, x0, y0, w, h, 8)
-        g = cairo.LinearGradient(0, y0, 0, y0 + h)
-        g.add_color_stop_rgb(0, *mix("#5A4A8A", "#0A0E20"))
-        g.add_color_stop_rgb(1, *mix("#F2A06A", "#24304E"))
-        ctx.set_source(g)
-        ctx.fill()
-        ctx.save()
-        rrect(ctx, x0, y0, w, h, 8)
-        ctx.clip()
-        if bolt > 0:
-            rgba(ctx, hexc("#C8DCFF"), 0.7 * bolt)
-            ctx.paint()
-            line(ctx, [(190, 350), (160, 440), (205, 470), (150, 600)], (1, 1, 1), 7, bolt)
-        if dark > 0.4:
-            for k in range(26):
-                q = (t * 1.6 + rnd(k, 1)) % 1
-                rx = x0 + (rnd(k, 2) * 1.3 - 0.2) * w + 60 * q
-                line(ctx, [(rx, y0 + q * h), (rx + 10, y0 + q * h + 34)], hexc("#A8C0E0"), 3, 0.6 * dark)
-        ctx.restore()
-        rrect(ctx, x0, y0, w, h, 8)
-        rgba(ctx, hexc("#6A4024"))
-        ctx.set_line_width(16)
-        ctx.stroke()
-        for k in (1, 2, 3):
-            line(ctx, [(x0 + w * k / 4, y0), (x0 + w * k / 4, y0 + h)], hexc("#4A2C18"), 6)
-        for side in (-1, 1):                                                                  # curtains fly inwards
-            cx = x0 + (0 if side < 0 else w)
-            blow = wind * (150 + 34 * math.sin(t * 7 + side))
-            _grad_poly(ctx, [(cx - 30, y0 - 26), (cx + 34, y0 - 26), (cx + 30 + blow * 0.5, y0 + h * 0.5),
-                             (cx + 46 + blow, y0 + h + 26 - 0.5 * blow), (cx - 26 + blow * 0.9, y0 + h + 34 - 0.35 * blow),
-                             (cx - 36 + blow * 0.3, y0 + h * 0.5)],
-                       mix("#D8763A", "#6A3A34"), mix("#8A3E1E", "#2E1C22"), 0, y0, 0, y0 + h, k=0.14)
-        line(ctx, [(x0 - 50, y0 - 28), (x0 + w + 50, y0 - 28)], hexc("#C89A4A"), 10)
-    ctx.rectangle(-200, FEET - 34, W + 400, H)
-    rgba(ctx, mix("#8A5A3E", "#241C22"))
-    ctx.fill()
-    for k in range(9):
-        line(ctx, [(540 + (k - 4) * 120, FEET - 34), (540 + (k - 4) * 290, H)], mix("#5A3420", "#12101A"), 3, 0.5)
-    if wind > 0.05:                                                                           # streaks of wind, flying pages
-        for k in range(12):
-            q = (t * (0.9 + 0.4 * rnd(k, 3)) + rnd(k, 4)) % 1
-            y = 380 + 720 * rnd(k, 5)
-            x = lerp(-200, W + 100, q)
-            line(ctx, [(x, y), (x + 90, y - 10), (x + 180, y + 4)], hexc("#D8E8F8"), 3, 0.28 * wind)
-        for k in range(6):
-            q = (t * 0.55 + rnd(k, 6)) % 1
-            ctx.save()
-            ctx.translate(lerp(160, W + 80, q), 460 + 520 * rnd(k, 7) - 110 * math.sin(math.pi * q))
-            ctx.rotate(t * 3 + k)
-            rrect(ctx, -22, -28, 44, 56, 2)
-            rgba(ctx, hexc("#FFF6E0"), 0.75 * wind)
-            ctx.fill()
-            ctx.restore()
 
 
 def flash(ctx, t, at, c, a, dur):
     if at <= t < at + dur:
-        ctx.rectangle(0, 0, W, H)
-        rgba(ctx, c, a * (1 - (t - at) / dur))
+        shade(ctx, c, a * (1 - (t - at) / dur))
+
+
+def sparks(ctx, t, n, c, y0=1500, y1=250, seed=0, a=1.0):
+    for i in range(n):
+        q = (t * (0.22 + 0.2 * rnd(i, seed + 4)) + rnd(i, seed + 1)) % 1
+        soft(ctx, rnd(i, seed + 2) * W + 24 * math.sin(t * 2 + i), lerp(y0, y1, q), 6 + 7 * rnd(i, seed + 3), 6 + 7 * rnd(i, seed + 3), c,
+             a * math.sin(math.pi * q))
+
+
+def rays(ctx, x, y, t, a, n=26, r=1500):
+    for k in range(n):
+        an = k * math.tau / n + t * 0.10
+        ctx.move_to(x, y)
+        ctx.line_to(x + r * math.cos(an - .045), y + r * math.sin(an - .045))
+        ctx.line_to(x + r * math.cos(an + .045), y + r * math.sin(an + .045))
+        ctx.close_path()
+        g = cairo.RadialGradient(x, y, 60, x, y, r * 0.75)
+        g.add_color_stop_rgba(0, 1, 0.88, 0.50, 0.55 * a)
+        g.add_color_stop_rgba(1, 1, 0.80, 0.40, 0)
+        ctx.set_source(g)
         ctx.fill()
 
 
+def backdrop(ctx, t, z=1.7, fx=700, fy=700, dark=1.0, wind=0.4, bolt=0.0, veil=0.25):
+    """The room, closer and a little dimmed, behind a close-up."""
+    ctx.save()
+    camera(ctx, z, fx, fy, 540, 760)
+    p.room(ctx, t, dark, wind, bolt)
+    ctx.restore()
+    shade(ctx, "#05060E", veil)
+
+
+def bolt_at(t, *at):
+    return max([clamp(1 - abs(t - x) / 0.16) for x in at] + [0])
+
+
 # =============================================================================
-# Scenes
+# Shots
 # =============================================================================
-MX, MS = 800, 0.72                          # Maa and her pedestal
-LY = FY - 530 * MS                          # height of the sheltered flame
-ghar_log.ARMS["shelter"] = ((-146, -588, -62, -546), (146, -588, 62, -546))
-
-
-def maa_diya(ctx, x, t, mood="sad", lit=1.0, wind=0.0, a=1.0, hot=0.0):
-    """Maa behind the pedestal with both hands around the flame; hot = her palms glow from the heat."""
-    ghar_log.person(ctx, x, FY, MS, t, who="maa", pose="shelter", mood=mood, a=a)
-    pedestal(ctx, x, LY + 24, 196)
-    flame_lamp(ctx, x, LY + 2, 0.92, t, lit=lit, wind=wind, halo=0.45)
-    if hot > 0:
-        for side in (-1, 1):
-            glow(ctx, x + side * 58 * MS, FY - 552 * MS, 54, hexc("#FF3A1A"), 0.85 * hot)
-        for k in range(8):
-            q = (t * 0.9 + k / 8) % 1
-            circle(ctx, x + (k - 3.5) * 13 + 8 * math.sin(k + t * 5), LY - 20 - 130 * q, 3.5, hexc("#FFB03A"), hot * (1 - q))
-
-
-def tear(ctx, x, t, t0):
-    """A tear runs down Maa's cheek."""
-    for side, dt in ((-1, 0.0), (1, 0.45)):
-        q = clamp((t - t0 - dt) / 0.9)
-        if 0 < q < 1:
-            circle(ctx, x + side * 20 * MS, FY - (796 - 46 * q) * MS, 5, hexc("#DDF0FF"), 0.95)
-
-
-def hook_frame(ctx, t, wind=1.0, bolt=0.0):
-    ghar(ctx, t, dark=1.0, wind=wind, bolt=bolt)
-    glow(ctx, MX, LY, 480, hexc("#FFA83A"), 0.5)
-    golden_krishna(ctx, 535, 0.74, t, a=0.88)
-    maa_diya(ctx, MX, t)
-    _contact_shadow(ctx, 230, FEET)
-    ankit(ctx, 230, FY, 0.78, t, pose="stand", mood="sad")
-    book_bundle(ctx, 230 + 98 * 0.78, FY - 452 * 0.78, 0.9, ang=0.06 * math.sin(t * 3))
+def hook_wide(ctx, t, bolt=0.0, maa_pose="hold"):
+    """The payoff picture: one flame in Maa's palms, Shri Krishna shining behind her, her son turning away."""
+    p.room(ctx, t, 1.0, 0.8, bolt, altar=0.0)
+    glow(ctx, 600, 560, 640, hexc("#FFD27A"), 0.50)
+    m.krishna(ctx, 560, 1440, 1.06, t, pose="bless", a=0.96)
+    mx, my, ms = 780, 1600, 1.14
+    p.lamplight(ctx, 640, 860, 1150, dark=0.42)
+    soft(ctx, mx, my - 572 * ms, 430, 430, hexc("#FFA23A"), 0.45)
+    p.maa(ctx, mx, my, ms, t, pose=maa_pose, mood="firm", tear=0.75, lit=0.9, wind=0.35 * math.sin(t * 5), halo=0.7)
+    p.ankit(ctx, 250, 1500, 1.16, t, pose="carry", mood="sad", look=(-0.8, 0.7))
+    sparks(ctx, t, 20, GOLD_L, a=0.7)
 
 
 class Diya(Cued):
     def beats(self, d):
-        return {"b": self.cue("SAPNA", d * 0.5)}
+        return {"c": max(1.4, self.cue("APNA", d * 0.5) - 0.05)}
 
     def events(self, d):
-        return [(0.05, "boom"), (self.beats(d)["b"], "shimmer")]
+        return [(0.05, "boom"), (self.beats(d)["c"], "soft_thud")]
 
     def draw(self, ctx, t, d):
-        b = self.beats(d)
-        ctx.save()
-        zoomed(ctx, 1 + 0.015 * ease_in_out(clamp(t / d)), 540, 420)
-        hook_frame(ctx, t, bolt=clamp(1 - abs(t - 0.5) / 0.18))
-        sparkle_burst(ctx, MX, LY - 40, clamp((t - b["b"]) / 0.8), n=16, r=220)
-        ctx.restore()
-        _film_grain(ctx, t)
-        hook_text(ctx, t, "BAAR BAAR", "FAIL HO RAHE HO?", y=194 + 36 * clamp(t / d))   # cancels the engine zoom drift into the diya row
-
-
-class Bechne(Cued):
-    def beats(self, d):
-        return {"f": 0.0, "c": d * 0.5}
-
-    def events(self, d):
-        b = self.beats(d)
-        return [(0.1, "soft_thud"), (b["c"], "whoosh")]
-
-    def draw(self, ctx, t, d):
-        b = self.beats(d)
-        ghar(ctx, t, dark=0.15)
-        # open doorway on the right, dusk street outside
-        _grad_poly(ctx, [(880, 420), (1120, 420), (1120, FEET - 30), (880, FEET - 30)], hexc("#6A4A8A"), hexc("#F2A06A"),
-                   0, 420, 0, FEET, k=0.005)
-        for px in (866, 1066):
-            rrect(ctx, px, 400, 26, FEET - 430, 4)
-            rgba(ctx, hexc("#6A4024"))
-            ctx.fill()
-        rrect(ctx, 850, 384, 260, 30, 4)
-        rgba(ctx, hexc("#7E4E2C"))
-        ctx.fill()
-        for k in range(9):                                                                    # marigold toran
-            circle(ctx, 884 + 24 * k, 424 + 12 * math.sin(k * math.pi / 8 * 2), 12, SAFF if k % 2 else GOLD_A)
-        golden_krishna(ctx, 300, 0.76, t, a=0.62 + 0.25 * clamp((t - b["c"]) / 0.5))
-        u = clamp((t - 0.1) / max(0.6, d - 0.1))
-        x = lerp(560, 800, u)
-        _contact_shadow(ctx, x, FEET)
-        ankit_body(ctx, x, 0.80, t, walk=1.0 if u > 0 else 0.0, mood="sad")
-        book_bundle(ctx, x + 98 * 0.80, FY - 455 * 0.80, 0.95, ang=0.12 * math.sin(t * 7) * (u > 0))
-        _film_grain(ctx, t)
-
-
-class Aandhi(Cued):
-    def beats(self, d):
-        return {"a": self.cue("AANDHI", 0.2), "b": self.cue("SAARE", d * 0.5)}
-
-    def events(self, d):
-        b = self.beats(d)
-        return [(b["a"], "whoosh"), (b["a"] + 0.35, "boom"), (b["b"], "whoosh")]
-
-    def draw(self, ctx, t, d):
-        b = self.beats(d)
-        w = ease_in_out(clamp((t - b["a"] + 0.1) / 0.4))
-        step = max(0.12, (d - b["b"] - 0.5) / 6)
-        dark = 0.15 + 0.45 * w + 0.40 * clamp((t - b["b"]) / (step * 6))
-        bolt = max(clamp(1 - abs(t - b["a"] - 0.4) / 0.2), clamp(1 - abs(t - b["b"] - step * 5) / 0.16))
-        ctx.save()
-        ctx.translate(7 * w * math.sin(t * 31) * clamp(1 - (t - b["a"]) / 1.2), 0)
-        ghar(ctx, t, dark=dark, wind=w, bolt=bolt)
-        home_altar(ctx, 890, 640, t)                                                           # this one keeps burning
-        glow(ctx, 890, 640, 220, GOLD_A, 0.35)
-        rrect(ctx, 350, 900, 400, 24, 4)                                                      # shelf with the row of lamps
-        rgba(ctx, hexc("#6A4024"))
-        ctx.fill()
-        for k in range(6):
-            lit = 1 - clamp((t - b["b"] - step * k) / 0.22)
-            flame_lamp(ctx, 385 + 66 * k, 882, 0.56, t + k, lit=lit, wind=1.2 * w)
-        _contact_shadow(ctx, 230, FEET)
-        ankit(ctx, 230, FY, 0.80, t, pose="stressed" if w > 0.5 else "stand", mood="sad")
-        if w > 0.5:                                                                           # the bundle has dropped
-            q = clamp((t - b["a"] - 0.1) / 0.35)
-            book_bundle(ctx, 330, lerp(FY - 364, FEET - 124, q * q), 0.95, ang=0.10 * q)
+        c = self.beats(d)["c"]
+        if t < c:
+            ctx.save()
+            camera(ctx, lerp(1.0, 1.07, ease_in_out(clamp(t / c))), 600, 800)
+            hook_wide(ctx, t, bolt_at(t, 0.55))
+            ctx.restore()
+            hook_text(ctx, t, "BAAR BAAR", "FAIL HO RAHE HO?", hold=c - 0.22, fade=0.2, y=196)
         else:
-            book_bundle(ctx, 230 + 78, FY - 364, 0.95)
-        ctx.restore()
+            u = ease_in_out(clamp((t - c) / (d - c)))
+            backdrop(ctx, t, wind=1.0, bolt=bolt_at(t, c + 0.9), fx=640)
+            glow(ctx, 900, 560, 420, hexc("#FFC25A"), 0.35)
+            s = lerp(2.15, 2.35, u)
+            p.ankit(ctx, 540, 610 + 800 * s, s, t, pose="paper", mood="cry", tear=clamp((t - c + 0.2) / 1.2), look=(0, 0.9), shiver=0.7)
         _film_grain(ctx, t)
 
 
-class Maa(Cued):
-    def beats(self, d):
-        return {"n": self.cue("NAAM", d * 0.35)}
+def heaven(ctx, t):
+    """Dawn above the clouds, where Shri Krishna speaks the niyam."""
+    g = cairo.LinearGradient(0, 0, 0, H)
+    for at, c in ((0, "#141A52"), (0.30, "#5A3A86"), (0.52, "#E07A5A"), (0.68, "#FFC878"), (1, "#8A3A3A")):
+        g.add_color_stop_rgb(at, *hexc(c)[:3])
+    ctx.set_source(g)
+    ctx.rectangle(-300, -300, W + 600, H + 600)
+    ctx.fill()
+    for k in range(70):
+        circle(ctx, rnd(k, 1) * W, rnd(k, 2) * 560, 1.4 + 2 * rnd(k, 3), hexc("#FFF4D0"), 0.35 + 0.3 * math.sin(t * 2 + k))
+    for k in range(6):
+        cloud(ctx, -100 + 250 * k + 22 * math.sin(t * 0.5 + k), 880 + 90 * rnd(k, 5), 1.0 + 0.5 * rnd(k, 6), hexc("#FFE2B8"), hexc("#B0607A"), seed=k)
 
-    def events(self, d):
-        return [(0.1, "whoosh"), (self.beats(d)["n"], "shimmer")]
 
-    def draw(self, ctx, t, d):
-        b = self.beats(d)
-        near = ease_in_out(clamp((t - 0.15) / 0.5))
-        k = ease_in_out(clamp((t - b["n"] + 0.2) / 1.0))                                       # pull back to her face
-        z = lerp(3.6, 1.55, k)
-        ctx.save()
-        ctx.translate(540, lerp(860, 900, k))
-        ctx.scale(z, z)
-        ctx.translate(-540, -LY)
-        vgrad(ctx, ((0, "#05070E"), (0.5, "#0C1626"), (1, "#04060A")))
-        for i in range(12):                                                                   # wind roars around her
-            q = (t * 1.1 + rnd(i, 1)) % 1
-            x, y = lerp(160, 900, q), LY - 260 + 460 * rnd(i, 2)
-            line(ctx, [(x, y), (x + 50, y - 5), (x + 100, y + 3)], hexc("#A8C8E8"), 2, 0.28)
-        golden_krishna(ctx, 742, 0.50, t, a=0.28 * k)
-        glow(ctx, 540, LY - 20, 270, hexc("#FFA83A"), 0.35 + 0.3 * near)
-        maa_diya(ctx, 540, t, lit=lerp(0.45 + 0.12 * math.sin(t * 21), 1.0, near), wind=1.5 * (1 - near), a=near)
-        ctx.restore()
-        if k < 1:                                                                             # her face stays hidden at first
-            g = cairo.LinearGradient(0, 0, 0, 640)
-            for at, al in ((0, 1), (0.55, 1), (1, 0)):
-                g.add_color_stop_rgba(at, 0.02, 0.03, 0.06, al * (1 - k))
-            ctx.set_source(g)
-            ctx.rectangle(0, 0, W, 640)
-            ctx.fill()
-        _film_grain(ctx, t)
+def geeta_clouds(ctx, t):
+    for k in range(7):
+        cloud(ctx, -60 + 200 * k + 30 * math.sin(t * 0.7 + k * 2), 1590 + 60 * (k % 2), 1.5, hexc("#FFF0D0"), hexc("#C87A78"), seed=k + 9)
 
 
 class Geeta(Cued):
     def beats(self, d):
-        return {"g": self.cue("GEETA", 0.1), "e": self.cue("AAPKE", d * 0.5) - 0.5}
+        return {"g": self.cue("GEETA", 0.6), "e": max(1.2, self.cue("AAPKE", d * 0.6) - 0.05)}
 
     def events(self, d):
         b = self.beats(d)
-        return [(b["g"], "ghanti"), (b["e"] + 0.5, "shimmer")]
+        return [(b["g"], "ghanti"), (b["e"], "shimmer")]
 
     def draw(self, ctx, t, d):
         b = self.beats(d)
-        u = ease_in_out(clamp((t - b["e"]) / 0.9))
-        vgrad(ctx, ((0, "#0E1440"), (0.4, "#33307A"), (0.62, "#8A5A8E"), (0.75, "#3A2A4E"), (1, "#100C1C")))
-        for k in range(60):
-            circle(ctx, rnd(k, 1) * W, rnd(k, 2) * 1000, 1.5 + 2 * rnd(k, 3), hexc("#FFF4D0"), 0.3 + 0.3 * math.sin(t * 2 + k))
-        sx, sy = 540, 330                                                                     # the one star
-        glow(ctx, sx, sy, 130 + 150 * u, GOLD_A, 0.5 + 0.4 * u)
-        ctx.save()
-        ctx.translate(sx, sy)
-        ctx.rotate(0.2 * math.sin(t))
-        r = 22 + 26 * u
-        for k in range(8):
-            a1, rr = k * math.pi / 4, r * (2.0 if k % 2 == 0 else 1.2)
-            ctx.move_to(math.cos(a1 - 0.4) * r * 0.5, math.sin(a1 - 0.4) * r * 0.5)
-            ctx.line_to(math.cos(a1) * rr, math.sin(a1) * rr)
-            ctx.line_to(math.cos(a1 + 0.4) * r * 0.5, math.sin(a1 + 0.4) * r * 0.5)
-            ctx.close_path()
-            rgba(ctx, hexc("#FFF0B0"))
-            ctx.fill()
-        ctx.restore()
-        _grad_poly(ctx, [(-200, 1150), (200, 1110), (560, 1128), (900, 1100), (1300, 1140), (1300, H), (-200, H)],
-                   hexc("#3A3258"), hexc("#0E0A18"), 0, 1100, 0, 1400, k=0.1)
-        ax, ay = 270, FY - 620 * 0.78                                                         # his heart
-        for k in range(11):                                                                   # wandering rays close into one
-            base = math.atan2(sy - ay, sx - ax)
-            an = base + lerp((k - 5) * 0.26 + 0.10 * math.sin(t * 2 + k), 0.0, u)
-            L = lerp(360 + 150 * rnd(k, 5), math.hypot(sx - ax, sy - ay), u)
-            line(ctx, [(ax, ay), (ax + L * math.cos(an), ay + L * math.sin(an))], GOLD_A, lerp(5, 9, u), lerp(0.4, 0.5, u))
-            circle(ctx, ax + L * math.cos(an), ay + L * math.sin(an), 9, hexc("#FFF0B0"), 1 - u)
-        glow(ctx, 800, 640, 400, GOLD_A, 0.5)
-        _contact_shadow(ctx, 800, FEET, a=0.35)
-        adult_krishna(ctx, 800, FY, 0.80, t, pose="bless", flip=True)
-        _contact_shadow(ctx, 270, FEET)
-        ankit(ctx, 270, FY, 0.78, t, pose="namaste" if u > 0.5 else "stand", mood="calm" if u > 0.3 else "sad")
-        glow(ctx, ax, ay, 110, GOLD_A, 0.8 * u)
-        sparkle_burst(ctx, sx, sy, clamp((t - b["e"] - 0.7) / 0.8), n=18, r=230)
+        heaven(ctx, t)
+        near = t >= b["e"]
+        rays(ctx, 540, 650, t, 0.8)
+        if not near:
+            z = lerp(1.0, 1.08, ease_in_out(clamp(t / b["e"])))
+            ctx.save()
+            camera(ctx, z, 540, 700)
+            m.krishna(ctx, 540, 660 + 800 * 1.5, 1.5, t, pose="bless")
+            geeta_clouds(ctx, t)
+            u = ease_in_out(clamp((t - 0.05) / 0.7))
+            glow(ctx, 540, 1060, 420, GOLD_L, 0.7 * u)
+            p.open_book(ctx, 540, lerp(1330, 1120, u), 1.75, t, u)
+            for k in range(34):                                                               # golden letters rise from the pages
+                q = (t * 0.45 + rnd(k, 2)) % 1
+                soft(ctx, 540 + (rnd(k, 1) - .5) * 400 * (1 + q), 1060 - 520 * q, 9, 9, GOLD_L, u * math.sin(math.pi * q))
+            ctx.restore()
+        else:
+            u = clamp((t - b["e"]) / (d - b["e"]))
+            s = lerp(2.15, 2.40, ease_in_out(u))
+            m.krishna(ctx, 520, 750 + 800 * s, s, t, pose="bless")
+            dv.petals(ctx, t, n=20, seed=15, a=0.9)
+            flash(ctx, t, b["e"], "#FFF0C0", 0.7, 0.35)
+        sparks(ctx, t, 26, GOLD_L)
         _film_grain(ctx, t)
 
 
-def lamp_row(ctx, t, lit):
-    """The same shelf of six lamps; lit(k) = flame of lamp k."""
-    rrect(ctx, 330, 462, 270, 18, 4)
-    rgba(ctx, hexc("#6A4024"))
-    ctx.fill()
-    for k in range(6):
-        flame_lamp(ctx, 352 + 45 * k, 448, 0.40, t + k, lit=lit(k))
+class Bechne(Cued):
+    def events(self, d):
+        return [(0.1, "soft_thud"), (d * 0.55, "soft_thud")]
+
+    def draw(self, ctx, t, d):
+        u = clamp(t / d)
+        ctx.save()
+        camera(ctx, lerp(1.10, 1.22, u), 620, 760)
+        p.room(ctx, t, 0.15, 0.05)
+        soft(ctx, 800, 1196, 110, 20, (0, 0, 0), 0.5)
+        p.maa(ctx, 800, 1190, 0.66, t, pose="stand", mood="sad")                              # she watches him go
+        for k in range(4):
+            p.diya(ctx, 560 + 66 * k, 1168, 0.40, t, seed=k)
+        ctx.restore()
+        soft(ctx, 360, 1760, 420, 60, (0, 0, 0), 0.6)
+        s = lerp(1.15, 1.52, u)                                                               # he walks towards us
+        p.ankit(ctx, 390, lerp(1500, 1625, u), s, t, pose="carry", mood="sad", walk=1.0, look=(0, 0.9))
+        _film_grain(ctx, t)
+
+
+class Aandhi(Cued):
+    HARD_CUT = True          # the dark must stay dark
+
+    def beats(self, d):
+        return {"c": max(0.75, self.cue("SAARE", d * 0.4) - 0.05)}
+
+    def events(self, d):
+        return [(0.05, "whoosh"), (0.3, "boom"), (self.beats(d)["c"] + 0.1, "whoosh")]
+
+    def draw(self, ctx, t, d):
+        c = self.beats(d)["c"]
+        if t < c:
+            w = ease_out_back(clamp((t + 0.05) / 0.35))
+            ctx.save()
+            ctx.translate(12 * math.sin(t * 60) * clamp(1 - t / 0.7), 8 * math.cos(t * 52) * clamp(1 - t / 0.7))
+            camera(ctx, lerp(1.5, 1.66, clamp(t / c)), 300, 620, 500, 760)
+            p.room(ctx, t, lerp(0.35, 0.95, clamp(t / 0.5)), 1.15 * w, bolt_at(t, 0.28))
+            ctx.restore()
+            p.storm(ctx, t, 1.0, n=12, y0=360, y1=1500)
+            flash(ctx, t, 0.22, "#D8E6FF", 0.6, 0.25)
+        else:
+            step = max(0.14, (d - c - 0.35) / 5)
+            left = [1 - clamp((t - c - 0.10 - step * k) / 0.20) for k in range(5)]
+            light = sum(left) / 5
+            backdrop(ctx, t, z=2.1, fx=520, fy=640, wind=1.0, veil=0.45)
+            m.form(ctx, [(-80, 1060), (1160, 1060), (1240, 2000), (-160, 2000)], hexc("#8A5230"), hexc("#1C0C06"), (200, 1060), (700, 1700), k=0.01, w=3)
+            for k in range(6):
+                line(ctx, [(-100, 1090 + 70 * k * (1 + .2 * k)), (560, 1096 + 70 * k * (1 + .2 * k)), (1200, 1088 + 70 * k * (1 + .2 * k))], hexc("#2A1208"), 3, 0.45)
+            for k in range(5):
+                x = 130 + 205 * k
+                soft(ctx, x, 1146, 130, 26, (0, 0, 0), 0.6)
+                soft(ctx, x, 1150, 200, 60, hexc("#FFB04A"), 0.6 * left[k])
+                p.diya(ctx, x, 1100, 1.75, t, lit=left[k], wind=1.6, halo=0.6, seed=k)
+            p.lamplight(ctx, 540 + 400 * (1 - light), 1000, 1300, dark=lerp(0.92, 0.25, light))
+            p.storm(ctx, t, 1.0, n=3, y0=300, y1=900)
+            flash(ctx, t, c, "#05060E", 0.6, 0.15)
+        _film_grain(ctx, t)
+
+
+def haath_close(ctx, t, y, s, hot=0.0, shake=0.0, **kw):
+    """Maa's two hands around the flame, filling the frame, with her bangled wrists."""
+    x = 540 + shake * 5 * math.sin(t * 43)
+    for side in (-1, 1):
+        wx, wy = x + side * 62 * s, y + 62 * s
+        ex, ey = x + side * 190 * s, y + 250 * s
+        p.tube(ctx, [(ex, ey), ((ex + wx) / 2, (ey + wy) / 2), (wx, wy)], [40 * s, 34 * s, 25 * s], p.MAA_SKIN, 22, 2)
+        an = math.atan2(wy - ey, wx - ex)
+        for k in range(6):
+            q = 0.50 + 0.07 * k
+            ctx.save()
+            ctx.translate(lerp(ex, wx, q), lerp(ey, wy, q))
+            ctx.rotate(an)
+            rrect(ctx, -5 * s, -35 * s, 9 * s, 70 * s, 4 * s)
+            g = cairo.LinearGradient(0, -35 * s, 0, 35 * s)
+            for at, c in (((0, "#FF6A7A"), (0.4, "#D81E34"), (1, "#5A0612")) if k % 2 else ((0, "#FFEBA0"), (0.4, "#E8AE2E"), (1, "#7A4A0A"))):
+                g.add_color_stop_rgb(at, *hexc(c)[:3])
+            ctx.set_source(g)
+            ctx.fill_preserve()
+            m.stroke(ctx, hexc("#3A0608"), 2)
+            ctx.restore()
+    p.held_lamp(ctx, x, y, s, t, p.MAA_SKIN, hot=hot, **kw)
+
+
+class Maa(Cued):
+    HARD_CUT = True          # the dark must stay dark
+
+    def beats(self, d):
+        return {"c": max(0.8, self.cue("USKE", d * 0.3) - 0.05)}
+
+    def events(self, d):
+        return [(0.05, "whoosh"), (self.beats(d)["c"], "shimmer")]
+
+    def draw(self, ctx, t, d):
+        c = self.beats(d)["c"]
+        if t < c:
+            u = clamp(t / c)
+            shade(ctx, "#04050C", 1)
+            glow(ctx, 540, 900, 760, hexc("#E07A1E"), 0.40 + 0.35 * u)
+            ctx.save()
+            camera(ctx, lerp(1.22, 1.0, ease_in_out(u)), 540, 900)
+            haath_close(ctx, t, 930, 3.5, wind=1.1 * math.sin(t * 8) * (1 - u), lit=lerp(0.42 + 0.14 * math.sin(t * 22), 1.0, u))
+            ctx.restore()
+            p.lamplight(ctx, 540, 900, 1150, dark=0.8)
+            p.storm(ctx, t, 0.9, n=0, y0=300, y1=1500)
+        else:
+            u = clamp((t - c) / (d - c))
+            backdrop(ctx, t, fx=560, wind=0.8, bolt=bolt_at(t, c + 0.75), veil=0.4)
+            glow(ctx, 850, 560, 520, hexc("#FFD27A"), 0.35 * ease_in_out(clamp(u * 2)))
+            m.krishna(ctx, 850, 560 + 800 * 1.35, 1.35, t, pose="bless", a=0.50 * ease_in_out(clamp(u * 2)))
+            s = lerp(1.95, 2.15, ease_in_out(u))
+            p.maa(ctx, 470, 560 + 800 * s, s, t, pose="hold", mood="firm", lit=1.0, look=(0, 0.8), tear=0.35 * u, wind=0.5 * math.sin(t * 6), halo=0.8)
+            p.lamplight(ctx, 490, 560 + 250 * s, 1200, dark=0.72)
+            sparks(ctx, t, 14, hexc("#FFB04A"), y0=1000, a=0.8)
+        _film_grain(ctx, t)
 
 
 class Jale(Cued):
+    HARD_CUT = True          # the dark must stay dark
+
     def beats(self, d):
-        return {"j": self.cue("JAL", 0.1), "n": self.cue("NAHI", d * 0.65)}
+        return {"m": max(0.7, self.cue("PAR", d * 0.28) - 0.05), "a": max(1.6, self.cue("NAHI", d * 0.65) - 0.05)}
 
     def events(self, d):
         b = self.beats(d)
-        return [(b["j"] + 0.1, "soft_thud"), (b["n"] + 0.4, "thud")]
+        return [(0.1, "soft_thud"), (b["a"] + 0.35, "thud")]
 
     def draw(self, ctx, t, d):
         b = self.beats(d)
-        ctx.save()
-        zoomed(ctx, 1.04 + 0.12 * ease_in_out(clamp(t / d)), 640, LY - 60)
-        ghar(ctx, t, dark=1.0, wind=0.7)
-        ctx.rectangle(-200, -200, W + 400, H + 400)
-        rgba(ctx, (0.01, 0.02, 0.05), 0.4)
-        ctx.fill()
-        lamp_row(ctx, t, lambda k: 0.0)
-        glow(ctx, 720, LY - 40, 430, hexc("#FF9A3A"), 0.5)
-        hot = ease_in_out(clamp((t - b["j"]) / 0.4)) * (0.8 + 0.2 * math.sin(t * 9))
-        maa_diya(ctx, 720 + 2.5 * math.sin(t * 38) * hot, t, hot=hot)                          # her hands tremble, but stay
-        tear(ctx, 720, t, b["j"] + 0.3)
-        _contact_shadow(ctx, 300, FEET)
-        ankit(ctx, 300, FY, 0.78, t, pose="stand" if t < b["n"] else "stressed", mood="sad")
-        q = clamp((t - b["n"] - 0.02) / 0.38)                                                 # his grip opens
-        book_bundle(ctx, 376 + 24 * q, lerp(FY - 353, FEET - 118, q * q), 0.9, ang=0.14 * q)
-        ctx.restore()
+        if t < b["m"]:
+            u = clamp(t / b["m"])
+            hot = clamp(0.35 + u) * (0.85 + 0.15 * math.sin(t * 14))
+            shade(ctx, "#0A0406", 1)
+            glow(ctx, 540, 880, 800, hexc("#E0401A"), 0.65)
+            ctx.save()
+            camera(ctx, lerp(1.05, 1.22, u), 540, 900)
+            haath_close(ctx, t, 940, 3.9, hot=hot, shake=1.0)
+            for k in range(12):                                                               # heat and smoke off her skin
+                q = (t * 0.7 + k / 12) % 1
+                soft(ctx, 540 + (-1 if k % 2 else 1) * (230 + 30 * math.sin(k * 3 + q * 5)), 860 - 420 * q, 34 + 40 * q, 50 + 50 * q, hexc("#D8C0B8"), 0.20 * math.sin(math.pi * q))
+            ctx.restore()
+            p.lamplight(ctx, 540, 900, 1150, dark=0.7, tint=(1.0, 0.66, 0.46))
+            sparks(ctx, t * 1.8, 34, hexc("#FF7A2A"), y0=1100, y1=200)
+        elif t < b["a"]:
+            u = ease_in_out(clamp((t - b["m"]) / (b["a"] - b["m"])))
+            backdrop(ctx, t, z=2.2, fx=600, wind=0.8, veil=0.45)
+            glow(ctx, 540, 620, 620, hexc("#FFB04A"), 0.35)
+            s = lerp(3.3, 3.6, u)
+            p.maa(ctx, 540, 660 + 800 * s, s, t, pose="hold", mood="cry", talk=True, tear=clamp((t - b["m"] + 0.15) / 1.1), lit=1.0, look=(-0.5, -0.1), shiver=0.5, hot=0.8)
+            p.lamplight(ctx, 540, 980, 1250, dark=0.55)
+            sparks(ctx, t, 16, hexc("#FF9A3A"), y0=1500)
+        else:
+            u = clamp((t - b["a"]) / (d - b["a"]))
+            backdrop(ctx, t, z=1.9, fx=420, wind=0.8, bolt=bolt_at(t, b["a"] + 0.5), veil=0.3)
+            s = lerp(2.35, 2.6, ease_in_out(u))
+            p.ankit(ctx, 540, 640 + 800 * s, s, t, mood="shock" if u < 0.35 else "cry", tear=clamp((u - 0.15) / 0.7), look=(0.8, 0.1), lit=0.7)
+            q = clamp((t - b["a"]) / 0.55)                                                    # the books slip away
+            if q < 1:
+                p.kitab(ctx, 820 + 40 * q, lerp(860, 1960, q * q), 2.0, 0.5 * q)
+            soft(ctx, 1080, 900, 520, 700, hexc("#FFA23A"), 0.35)
+            p.lamplight(ctx, 820, 860, 1400, dark=0.45)
         _film_grain(ctx, t)
 
 
-def gold_room(ctx, t, gold, cx):
-    ghar(ctx, t, dark=1.0 - 0.55 * gold, wind=0.6 * (1 - gold))
-    ctx.rectangle(-200, -200, W + 400, H + 400)
-    rgba(ctx, hexc("#C85A1A"), 0.55 * gold)
-    ctx.fill()
-    glow(ctx, cx, 600, 760, GOLD_A, 0.5 * gold)
-    for k in range(22):                                                                       # rays of darshan
-        an = k * math.tau / 22 + t * 0.15
-        ctx.move_to(cx + 170 * math.cos(an - 0.05), 560 + 170 * math.sin(an - 0.05))
-        ctx.line_to(cx + 660 * math.cos(an), 560 + 660 * math.sin(an))
-        ctx.line_to(cx + 170 * math.cos(an + 0.05), 560 + 170 * math.sin(an + 0.05))
-        ctx.close_path()
-        rgba(ctx, GOLD_A, 0.32 * gold)
-        ctx.fill()
+def lit_home(ctx, t, gold=1.0, x=540, y=560):
+    """Every lamp burns again and the whole room turns to gold."""
+    p.room(ctx, t, 1.0 - 0.75 * gold, 0.0, altar=0.0)
+    shade(ctx, "#E08A2A", 0.22 * gold)
+    glow(ctx, x, y, 820, hexc("#FFD27A"), 0.65 * gold)
+    rays(ctx, x, y, t, 0.75 * gold)
+
+
+def floor_lamps(ctx, t, lit, y=1560):
+    for k in range(7):
+        x = 60 + 160 * k
+        yy = y + 46 * abs(k - 3) ** 0.8
+        soft(ctx, x, yy + 34, 90, 18, (0, 0, 0), 0.5)
+        p.diya(ctx, x, yy, 1.05, t, lit=lit(k), halo=0.55, seed=k)
 
 
 class Kanha(Cued):
     def beats(self, d):
-        return {"k": self.cue("KANHA", 0.1) + 0.15, "s": self.cue("SAPNE", d * 0.45)}
+        return {"c": max(0.95, self.cue("APNE", d * 0.4) - 0.05)}
 
     def events(self, d):
-        b = self.beats(d)
-        return [(b["k"], "ghanti"), (b["s"], "shimmer")]
+        return [(0.15, "ghanti"), (self.beats(d)["c"], "shimmer")]
 
     def draw(self, ctx, t, d):
-        b = self.beats(d)
-        u = ease_in_out(clamp((t - b["k"]) / 0.55))
-        x, ky = 620, LY + 392 - 150                                                            # he stands right behind her
-        ctx.save()
-        zoomed(ctx, 1.0 + 0.07 * ease_in_out(clamp(t / d)), x, 400)
-        gold_room(ctx, t, u, x)
-        lamp_row(ctx, t, lambda k: clamp((t - b["s"] + 0.2 - 0.10 * k) / 0.2))
-        shelter_krishna(ctx, x, ky, 0.74, t, a=u, arms=False)
-        maa_diya(ctx, x, t, mood="sad" if u < 0.6 else "calm", hot=1 - u)
-        if u > 0:                                                                             # his hands close over her hands
-            def hands():
-                for side in (-1, 1):
-                    off = lerp(90, 0, u)
-                    sx, sy = x + side * 70, ky - 684 * 0.74
-                    ex, ey = x + side * (176 + off * 0.5), LY - 96
-                    hx, hy = x + side * (66 + off), LY - 10
-                    glow(ctx, hx, hy, 90, GOLD_A, 0.6)
-                    _anat_arm(ctx, sx, sy, ex, ey, hx, hy, SKIN_K, w_top=18, w_mid=14, w_wrist=10)
-                    circle(ctx, lerp(ex, hx, 0.72), lerp(ey, hy, 0.72), 12, GOLD_A)
-            group(ctx, u, hands)
-        _contact_shadow(ctx, 190, FEET)
-        ankit(ctx, 190, FY, 0.76, t, pose="namaste" if u > 0.5 else "stressed", mood="sad" if u < 0.8 else "calm")
-        sparkle_burst(ctx, x, LY - 40, clamp((t - b["k"] - 0.35) / 0.9), n=24, r=400)
-        dv.petals(ctx, t, n=26, seed=15, a=0.9 * u)
-        ctx.restore()
-        flash(ctx, t, b["k"], (1, 0.93, 0.7), 0.6, 0.4)
+        c = self.beats(d)["c"]
+        if t < c:
+            u = ease_in_out(clamp((t - 0.05) / 0.6))
+            shade(ctx, "#120A14", 1)
+            glow(ctx, 540, 900, 950, hexc("#FFB840"), 0.35 + 0.5 * u)
+            rays(ctx, 540, 900, t, 0.9 * u)
+            haath_close(ctx, t, 930, 3.1, hot=0.8 * (1 - u), outer=m.BLUE, outer_gap=lerp(150, 16, u))
+            for side in (-1, 1):                                                              # his jewelled wrists
+                x0, y0 = 540 + side * (3.1 * 1.3 * (66 + lerp(150, 16, u))), 930 + 3.1 * 1.3 * 70
+                m.band(ctx, x0 + side * 20, y0 + 6, side * -0.75 + math.pi / 2, 92, 40, True)
+            soft(ctx, 540, 800, 420, 460, hexc("#FFE29A"), 0.35 * u)
+            sparkle_burst(ctx, 540, 820, clamp((t - 0.45) / 0.9), n=26, r=560)
+            sparks(ctx, t, 40, GOLD_L, a=u)
+            flash(ctx, t, 0.35, "#FFF0C0", 0.55, 0.35)
+        else:
+            u = clamp((t - c) / (d - c))
+            ctx.save()
+            camera(ctx, lerp(1.12, 1.0, ease_in_out(u)), 540, 800)
+            lit_home(ctx, t, 1.0, 540, 590)
+            m.krishna(ctx, 540, 590 + 800 * 1.26, 1.26, t, pose="bless")
+            p.ankit(ctx, 225, 1440, 1.05, t, pose="namaste", mood="hope", tear=0.9, down=1, look=(0.6, -0.8), lit=0.5)
+            p.maa(ctx, 800, 1660, 1.12, t, pose="hold", mood="smile", tear=0.8, lit=0.8, look=(-0.4, -0.4), halo=0.8)
+            floor_lamps(ctx, t, lambda k: clamp((t - c - 0.06 * k) / 0.22), y=1600)
+            ctx.restore()
+            dv.petals(ctx, t, n=26, seed=15, a=0.9)
+            sparks(ctx, t, 24, GOLD_L)
+            flash(ctx, t, c, "#FFF0C0", 0.8, 0.4)
         _film_grain(ctx, t)
 
 
 class Jud(Cued):
     def beats(self, d):
-        return {"j": self.cue("JEETNA", d * 0.3)}
+        return {"c": max(1.3, self.cue("TO", d * 0.5) - 0.05)}
 
     def events(self, d):
-        return [(self.beats(d)["j"], "ghanti")]
+        return [(self.beats(d)["c"], "ghanti")]
 
     def draw(self, ctx, t, d):
-        b = self.beats(d)
-        ctx.save()
-        zoomed(ctx, 1.0 + 0.06 * ease_in_out(clamp(t / d)), 540, 700)
-        gold_room(ctx, t, 1.0, 540)
-        lamp_row(ctx, t, lambda k: 1.0)
-        golden_krishna(ctx, 850, 0.80, t, a=0.95, flip=True)
-        _contact_shadow(ctx, 320, FEET)
-        _contact_shadow(ctx, 560, FEET)
-        ankit(ctx, 320, FY, 0.76, t, pose="namaste", mood="calm")
-        open_book(ctx, 320, FY - 590 * 0.76, 0.72, ease_in_out(clamp((t - b["j"] + 0.2) / 0.4)), t)
-        ghar_log.person(ctx, 560, FY, MS, t, who="maa", pose="bless", mood="calm", flip=True)
-        sparkle_burst(ctx, 330, 560, clamp((t - b["j"]) / 0.9), n=18, r=260)
-        dv.petals(ctx, t, n=30, seed=16, a=0.9)
-        ctx.restore()
+        c = self.beats(d)["c"]
+        if t < c:                                                                             # her hand on his head
+            u = ease_in_out(clamp(t / c))
+            ctx.save()
+            camera(ctx, lerp(1.0, 1.08, u), 480, 700)
+            lit_home(ctx, t, 0.9, 700, 520)
+            s = 1.72
+            p.ankit(ctx, 330, 660 + 800 * s, s, t, pose="hug", mood="smile", tear=0.85, look=(0.5, -0.2), lit=0.35)
+            p.maa(ctx, 778, 760 + 800 * s, s, t, pose="sir", mood="smile", tear=0.7, look=(-0.8, -0.1), lit=0.35)
+            ctx.restore()
+        else:
+            u = clamp((t - c) / (d - c))
+            ctx.save()
+            camera(ctx, lerp(1.0, 1.07, ease_in_out(u)), 540, 700)
+            lit_home(ctx, t, 1.0, 540, 600)
+            m.krishna(ctx, 540, 600 + 800 * 1.28, 1.28, t, pose="bless")
+            p.maa(ctx, 845, 1640, 1.08, t, pose="stand", mood="smile", look=(-0.5, 0), lit=0.4)
+            p.ankit(ctx, 235, 1650, 1.12, t, pose="read", mood="smile", lit=0.4)
+            floor_lamps(ctx, t, lambda k: 1.0, y=1600)
+            ctx.restore()
+            flash(ctx, t, c, "#FFF0C0", 0.5, 0.3)
+        dv.petals(ctx, t, n=26, seed=16, a=0.9)
+        sparks(ctx, t, 22, GOLD_L)
         _film_grain(ctx, t)
-        if t > d - 0.4:
+        if t > d - 0.35:
             ctx.push_group()
-            SCENE_CLASSES["diya"]().draw(ctx, 0.0, d)
+            hook_wide(ctx, 0.0)
+            hook_text(ctx, 0.0, "BAAR BAAR", "FAIL HO RAHE HO?", y=232)
             ctx.pop_group_to_source()
-            ctx.paint_with_alpha(clamp((t - (d - 0.4)) / 0.4))
+            ctx.paint_with_alpha(clamp((t - (d - 0.35)) / 0.35))
 
 
 SCENES = [Diya, Geeta, Bechne, Aandhi, Maa, Jale, Kanha, Jud]
@@ -677,11 +530,12 @@ SCENE_CLASSES = {"diya": Diya, "geeta": Geeta, "bechne": Bechne, "aandhi": Aandh
 
 UPLOAD = {
     "titles": [
+        "Maa Ke Haath Jal Rahe The... Phir Krishna Ne Kya Kiya? | Geeta Niyam 15 #shorts",
         "Krishna Ne Ankit Ka Bujhta Diya Kyun Bachaya? | Geeta Niyam 15 #shorts",
         "Baar Baar Fail? Maa Ka Diya Aur Krishna Ka Jawab | Geeta Niyam 15 #shorts",
         "Baar Baar Fail Ho Rahe Ho? Krishna Ka Jawab | Geeta Niyam 15 #shorts",
     ],
-    "title": "Baar Baar Fail? Maa Ka Diya Aur Krishna Ka Jawab | Geeta Niyam 15 #shorts",
+    "title": "Maa Ke Haath Jal Rahe The... Phir Krishna Ne Kya Kiya? | Geeta Niyam 15 #shorts",
     "thumb_text": "BAAR BAAR FAIL",
     "queries": ["geeta niyam 15", "krishna ka jawab fail", "sapna geeta krishna"],
     "description": (
@@ -706,7 +560,7 @@ UPLOAD = {
 
 
 def thumbnail(ctx):
-    hook_frame(ctx, 0.5)
+    hook_wide(ctx, 0.5)
     hook_text(ctx, 0.0, "BAAR BAAR", "FAIL HO RAHE HO?", y=150)
 
     def big(s, y, size, c, sw, max_w=1000):

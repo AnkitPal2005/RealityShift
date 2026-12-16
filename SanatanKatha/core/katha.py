@@ -306,7 +306,7 @@ def compose(story, idx, tl):
         ctx.fill()
     header(ctx, story, idx, len(story.SPEC), tl)
     caption(ctx, sc, tl, story.HOT)
-    if idx and tl < 0.35:          # golden light between scenes
+    if idx and tl < 0.35 and not getattr(sc["obj"], "HARD_CUT", False):          # golden light between scenes
         glow(ctx, W / 2, H * 0.4, 1300, (1, 0.9, 0.6), 0.85 * (1 - tl / 0.35))
     return surf
 
