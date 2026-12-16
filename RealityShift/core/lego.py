@@ -23,6 +23,7 @@ Options (add one or two a week, see the content calendar):
               amber  - amber radar phosphor on warm black
               glacier - ice blue on deep night navy, warm yellow highlights (Siachen, 12 Nov)
               khaki  - archival olive-khaki on dark field green, brick-red alerts (HF-24 Marut, 23 Nov)
+  (16 Dec, full-frame art: FULL_BLEED = True + header clean, caption plain, transition fade; figures from figures.py)
   ending      poll   - HAAN / NAA poll card + COMMENT KARO bubble (Chicken's Neck)
               prompt - question card with a typing comment field and an arrow at the comment button
 """
@@ -102,7 +103,12 @@ def header_radar(ctx, idx, n, tl, dur, pal):
     line(ctx, [(60, 168), (W - 60, 168)], pal["ui"], 1.5, 0.25)
 
 
-HEADERS = {"intel": header_intel, "radar": header_radar}
+def header_clean(ctx, idx, n, tl, dur, pal):
+    """Only a small channel name, so the painted scene keeps the whole screen (16 Dec)."""
+    text(ctx, "REALITY SHIFT", W / 2, 96, 32, (1, 1, 1), a=0.8, stroke=(0, 0, 0), stroke_w=5)
+
+
+HEADERS = {"intel": header_intel, "radar": header_radar, "clean": header_clean}
 
 
 # ============================================================ captions
@@ -257,7 +263,32 @@ def caption_speech(ctx, sc, tl, accent, pal, hot):
     ctx.restore()
 
 
-CAPTIONS = {"typewriter": caption_typewriter, "chip": caption_chip, "speech": caption_speech}
+def caption_plain(ctx, sc, tl, accent, pal, hot):
+    """Big outlined words straight on the picture, no box (16 Dec)."""
+    cur = _current(sc, tl)
+    if cur is None:
+        return
+    start, cap = cur
+    size, gap = 92, 24
+    words = cap.split(" ")
+    ws = [text_width(ctx, w, size, font=CAPTION_FONT, bold=False) for w in words]
+    total = sum(ws) + gap * (len(ws) - 1)
+    fit = min(1.0, 960 / total)
+    u = tl - start + 0.03
+    ctx.save()
+    ctx.translate(W / 2, CAP_BOTTOM + 30)
+    k = fit * (0.86 + 0.14 * ease_out_back(clamp(u / 0.18)))
+    ctx.scale(k, k)
+    x = -total / 2
+    for w, ww in zip(words, ws):
+        c = hot.get(w.strip(PUNCT + "."), (1, 1, 1))
+        text(ctx, w, x + 3, 6, size, (0, 0, 0), font=CAPTION_FONT, bold=False, anchor="l", a=0.55, stroke=(0, 0, 0), stroke_w=20)
+        text(ctx, w, x, 0, size, c, font=CAPTION_FONT, bold=False, anchor="l", stroke=(0, 0, 0), stroke_w=13)
+        x += ww + gap
+    ctx.restore()
+
+
+CAPTIONS = {"typewriter": caption_typewriter, "chip": caption_chip, "speech": caption_speech, "plain": caption_plain}
 
 
 # ============================================================ transitions
@@ -299,7 +330,15 @@ def transition_scan(ctx, tl, accent, pal):
     line(ctx, [(x, 0), (x, H)], (1, 1, 1), 5, 0.95)
 
 
-TRANSITIONS = {"shutter": transition_shutter, "scan": transition_scan}
+def transition_fade(ctx, tl, accent, pal):
+    """Short dip from black: a film cut."""
+    if tl < 0.16:
+        ctx.rectangle(0, 0, W, H)
+        rgba(ctx, (0, 0, 0), 0.75 * (1 - tl / 0.16))
+        ctx.fill()
+
+
+TRANSITIONS = {"shutter": transition_shutter, "scan": transition_scan, "fade": transition_fade}
 
 
 # ============================================================ endings (drawn by the story's last scene)
@@ -432,15 +471,23 @@ def compose(story, idx, tl, drift=14, push=0.04):
     sc["obj"].draw(ctx, tl, sc["dur"])
     ctx.restore()
     vignette(ctx)
-    g = cairo.LinearGradient(0, CAP_BOTTOM + 20, 0, UI_CLEAR)
-    g.add_color_stop_rgba(0, *pal["panel"], 0)
-    g.add_color_stop_rgba(1, *pal["panel"], 0.95)
-    ctx.rectangle(0, CAP_BOTTOM + 20, W, H)
-    ctx.set_source(g)
-    ctx.fill()
-    ctx.rectangle(0, UI_CLEAR, W, H - UI_CLEAR)
-    rgba(ctx, pal["panel"], 0.95)
-    ctx.fill()
+    if getattr(story, "FULL_BLEED", False):   # the scene paints its own ground down to the bottom edge
+        g = cairo.LinearGradient(0, CAP_BOTTOM, 0, H)
+        g.add_color_stop_rgba(0, *pal["panel"], 0)
+        g.add_color_stop_rgba(1, *pal["panel"], 0.55)
+        ctx.rectangle(0, CAP_BOTTOM, W, H)
+        ctx.set_source(g)
+        ctx.fill()
+    else:
+        g = cairo.LinearGradient(0, CAP_BOTTOM + 20, 0, UI_CLEAR)
+        g.add_color_stop_rgba(0, *pal["panel"], 0)
+        g.add_color_stop_rgba(1, *pal["panel"], 0.95)
+        ctx.rectangle(0, CAP_BOTTOM + 20, W, H)
+        ctx.set_source(g)
+        ctx.fill()
+        ctx.rectangle(0, UI_CLEAR, W, H - UI_CLEAR)
+        rgba(ctx, pal["panel"], 0.95)
+        ctx.fill()
     HEADERS[lego["header"]](ctx, idx, len(story.SPEC), tl, sc["dur"], pal)
     CAPTIONS[lego["caption"]](ctx, sc, tl, spec["accent"], pal, story.HOT)
     if idx:

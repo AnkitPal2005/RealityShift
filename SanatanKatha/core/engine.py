@@ -969,7 +969,80 @@ def divine_music(dur: float, bpm: float = 84, seed: int = 0) -> np.ndarray:
     return _finish(_soft_lowpass(out, 7000), n, dur)
 
 
-MUSIC_STYLES = {"tension": tension_music, "pulse": pulse_music, "ambient": ambient_music, "march": march_music,
+# sweet Raag Bhoopali phrases (semitones from Sa, beats); every phrase is 8 beats and rests on its last note
+PURANIK_TUNE = (
+    ((4, 1.5), (7, .5), (9, 1), (7, 1), (4, 1), (2, .5), (4, .5), (0, 2)),
+    ((4, .5), (7, .5), (9, 1), (12, 1.5), (14, .5), (12, 1), (9, 1), (7, 2)),
+    ((12, 1.5), (9, .5), (7, 1), (4, 1), (7, .5), (9, .5), (7, 1), (4, 2)),
+    ((9, 1), (7, 1), (4, .5), (2, .5), (4, 1), (2, 1), (-3, 1), (0, 2)),
+)
+
+
+def puranik_music(dur: float, bpm: float = 72, seed: int = 0) -> np.ndarray:
+    """Sweet old-temple bed (user, 16 Dec 2026): bansuri tune in Raag Bhoopali, santoor ripples, tanpura, soft strings,
+    manjira and a light tabla. The tune is composed, so it always sounds gentle; seed picks key and phrase order."""
+    rng, key, n, beat, out, place = _bed(dur, bpm, seed)
+    sa = 110.0 * 2 ** ((round(12 * np.log2(key)) % 5) / 12)                      # low, warm bansuri range
+    for c in range(int(dur / (beat * 4)) + 1):                                   # tanpura
+        for j, f in enumerate((sa * 0.75, sa, sa, sa / 2)):
+            place(_tanpura_pluck(f, 3.2, seed + j), (c * 4 + j) * beat, 0.035)
+    chords = ((0, 4, 7, 12), (-3, 4, 9, 12), (0, 4, 7, 16), (-5, 2, 7, 14))
+
+    def santoor(f):
+        t = np.arange(int(1.6 * SR)) / SR
+        y = sum(a * np.sin(2 * np.pi * f * h * d * t) * np.exp(-t * (2.4 + 1.5 * h))
+                for h, a in ((1, 1), (2, .5), (3, .28), (4.02, .14), (6.1, .05)) for d in (1, 1.0018))
+        return y * np.minimum(1, t / 0.002)
+
+    ripple = (0, 1, 2, 3, 2, 1, 2, 3)
+    for c in range(int(dur / (beat * 4)) + 1):
+        ch = chords[c % 4]
+        for k, i in enumerate(ripple):                                           # santoor ripple, human timing
+            place(santoor(sa * 2 * 2 ** (ch[i] / 12)), (c * 4 + k / 2) * beat + rng.uniform(0, .012),
+                  (0.050 if k % 4 == 0 else 0.034))
+        m = int(5.2 * beat * SR)                                                 # string pad, swells in and out
+        t = np.arange(m) / SR
+        env = np.sin(np.pi * np.clip(t / t[-1], 0, 1)) ** 0.8
+        for st in ch[:3]:
+            f = sa * 2 ** (st / 12)
+            ph = 2 * np.pi * f * t + 0.5 * np.sin(2 * np.pi * 4.6 * t)
+            place(env * (np.sin(ph) + .35 * np.sin(2 * ph * 1.001) + .14 * np.sin(3 * ph)), c * 4 * beat, 0.036)
+    t = np.arange(int(1.4 * SR)) / SR                                            # manjira
+    ting = sum(a * np.sin(2 * np.pi * f * t) * np.exp(-t * d) for f, a, d in ((2637, 1, 5), (3961, .5, 7), (5280, .3, 9)))
+    tb = np.arange(int(0.6 * SR)) / SR
+    bayan = np.sin(2 * np.pi * np.cumsum(64 + 40 * np.exp(-tb * 9)) / SR) * np.exp(-tb * 5)
+    dayan = np.sin(2 * np.pi * sa * 4 * tb) * np.exp(-tb * 18)
+    for b in range(2, int(dur / beat) + 1):
+        if b % 2 == 0:
+            place(ting, b * beat, 0.016)
+        if b >= 8:
+            place(bayan, b * beat, 0.16 if b % 4 == 0 else (0.07 if b % 4 == 2 else 0))
+            place(dayan, (b + (.5 if b % 4 == 3 else 0)) * beat, 0.045)
+    order = [0, 1, 2, 3] if rng.random() < .5 else [2, 1, 0, 3]
+    air = _soft_lowpass(_noise(n + 3 * SR, seed + 7), 2600) - _soft_lowpass(_noise(n + 3 * SR, seed + 7), 900)
+    prev = sa * 4
+    for p in range(int(dur / (beat * 8)) + 1):                                   # bansuri
+        at = p * 8 * beat + (0.25 * beat if p == 0 else 0)
+        for k, (st, b) in enumerate(PURANIK_TUNE[order[p % 4]]):
+            f1, d = sa * 4 * 2 ** (st / 12), b * beat
+            hold = d * (0.80 if k == 7 else 1.04)
+            t = np.arange(int(hold * SR)) / SR
+            f = f1 + (prev - f1) * np.exp(-t / 0.045)
+            if k in (2, 5):                                                      # a small murki on the way
+                f *= 2 ** (2 / 12 * np.exp(-((t - 0.10) / 0.028) ** 2))
+            f *= 1 + 0.006 * np.sin(2 * np.pi * 5.1 * t) * np.clip((t - 0.25) / 0.5, 0, 1)
+            ph = 2 * np.pi * np.cumsum(f) / SR
+            env = np.minimum(1, t / 0.05) * np.minimum(1, np.maximum(0, hold - t) / 0.09) * (0.86 + 0.14 * np.sin(np.pi * t / hold))
+            i0 = int(at * SR)
+            a = air[i0:i0 + len(t)]
+            y = np.sin(ph) + .24 * np.sin(2 * ph) + .07 * np.sin(3 * ph) + .16 * np.pad(a, (0, len(t) - len(a)))
+            for dl, g in ((0, 1), (.19, .30), (.37, .17), (.58, .09)):           # temple-hall echo
+                place(y * env, at + dl, 0.13 * g)
+            prev, at = f1, at + d
+    return _finish(_soft_lowpass(out, 7500), n, dur)
+
+
+MUSIC_STYLES = {"puranik": puranik_music, "tension": tension_music, "pulse": pulse_music, "ambient": ambient_music, "march": march_music,
                 "divine": divine_music}
 
 

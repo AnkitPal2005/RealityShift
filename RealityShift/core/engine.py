@@ -979,7 +979,67 @@ def divine_music(dur: float, bpm: float = 84, seed: int = 0) -> np.ndarray:
     return _finish(_soft_lowpass(out, 7000), n, dur)
 
 
-MUSIC_STYLES = {"tension": tension_music, "pulse": pulse_music, "ambient": ambient_music, "march": march_music,
+VEER_TUNE = (   # (semitone from Sa, beats): a slow, proud, slightly sad tune
+    ((7, 1.5), (9, .5), (12, 2), (11, 1), (9, 1), (7, 2)),
+    ((4, 1), (5, 1), (7, 2), (9, 1.5), (7, .5), (4, 2)),
+    ((7, 1.5), (9, .5), (12, 1.5), (14, .5), (16, 2), (14, 2)),
+    ((12, 1.5), (11, .5), (9, 2), (7, 1), (5, 1), (4, 2)),
+)
+
+
+def veer_music(dur: float, bpm: float = 76, seed: int = 0) -> np.ndarray:
+    """Sweet film bed for true soldier stories (16 Dec 2026): warm strings, piano ripples, a bansuri tune, a far drum
+    that grows; seed picks the key and the phrase order."""
+    rng, key, n, beat, out, place = _bed(dur, bpm, seed)
+    sa = 110.0 * 2 ** ((round(12 * np.log2(key)) % 5) / 12)
+    chords = ((0, 4, 7, 12), (-3, 0, 4, 9), (5, 9, 12, 17), (-5, -1, 2, 7))       # I vi IV V
+
+    def piano(f):
+        t = np.arange(int(1.8 * SR)) / SR
+        y = sum(a * np.sin(2 * np.pi * f * h * (1 + .0004 * h * h) * t) * np.exp(-t * (1.8 + 1.1 * h))
+                for h, a in ((1, 1), (2, .45), (3, .22), (4, .10), (5, .05)))
+        return y * np.minimum(1, t / 0.004)
+
+    m = int(4.6 * beat * SR)
+    t = np.arange(m) / SR
+    swell = np.sin(np.pi * np.clip(t / t[-1], 0, 1)) ** 0.7
+    tb = np.arange(int(0.9 * SR)) / SR
+    drum = np.sin(2 * np.pi * np.cumsum(52 + 46 * np.exp(-tb * 14)) / SR) * np.exp(-tb * 5)
+    ts = np.arange(int(0.16 * SR)) / SR
+    snare = _soft_lowpass(_noise(len(ts), seed + 3), 4200) * np.exp(-ts * 26)
+    for c in range(int(dur / (beat * 4)) + 1):
+        ch, grow = chords[c % 4], min(1.0, .45 + .55 * c * beat * 4 / max(dur * .7, 1))
+        for st in (*ch[:3], ch[0] - 12):
+            f = sa * 2 ** (st / 12)
+            ph = 2 * np.pi * f * t + 0.6 * np.sin(2 * np.pi * 5.0 * t)
+            place(swell * sum(np.sin(h * ph * d) / h ** 1.6 for h in range(1, 6) for d in (1, 1.0016)), c * 4 * beat, 0.034 * grow)
+        for k, i in enumerate((0, 1, 2, 3, 2, 3, 2, 1)):
+            place(piano(sa * 2 * 2 ** (ch[i] / 12)), (c * 4 + k / 2) * beat + rng.uniform(0, .014), 0.075 if k % 4 == 0 else 0.050)
+        for b, g in ((0, 1), (2.5, .5)):
+            place(drum, (c * 4 + b) * beat, 0.20 * g * grow)
+        if c * beat * 4 > dur * .45:                                             # soft marching snare in the second half
+            for b, g in ((1, .6), (2, .9), (2.5, .5), (3, .7), (3.25, .4), (3.5, .5), (3.75, .6)):
+                place(snare, (c * 4 + b) * beat, 0.055 * g)
+    order = [0, 1, 2, 3] if rng.random() < .5 else [1, 0, 2, 3]
+    air = _soft_lowpass(_noise(n + 3 * SR, seed + 7), 2600) - _soft_lowpass(_noise(n + 3 * SR, seed + 7), 900)
+    prev = sa * 4
+    for p in range(int(dur / (beat * 8)) + 1):                                   # bansuri
+        at = p * 8 * beat
+        for st, b in VEER_TUNE[order[p % 4]]:
+            f1, d = sa * 4 * 2 ** (st / 12), b * beat
+            t2 = np.arange(int(d * 1.03 * SR)) / SR
+            f = (f1 + (prev - f1) * np.exp(-t2 / 0.05)) * (1 + 0.006 * np.sin(2 * np.pi * 5.1 * t2) * np.clip((t2 - 0.25) / 0.5, 0, 1))
+            ph = 2 * np.pi * np.cumsum(f) / SR
+            env = np.minimum(1, t2 / 0.06) * np.minimum(1, np.maximum(0, t2[-1] - t2) / 0.10)
+            a = air[int(at * SR):int(at * SR) + len(t2)]
+            y = np.sin(ph) + .22 * np.sin(2 * ph) + .06 * np.sin(3 * ph) + .13 * np.pad(a, (0, len(t2) - len(a)))
+            for dl, g in ((0, 1), (.21, .28), (.43, .15)):
+                place(y * env, at + dl, 0.105 * g)
+            prev, at = f1, at + d
+    return _finish(_soft_lowpass(out, 7500), n, dur)
+
+
+MUSIC_STYLES = {"veer": veer_music, "tension": tension_music, "pulse": pulse_music, "ambient": ambient_music, "march": march_music,
                 "divine": divine_music}
 
 
