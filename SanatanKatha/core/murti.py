@@ -82,6 +82,12 @@ def tube(ctx, pts, radii, skin, layers=16, edge=1.4):
         x1, y1, _ = P[min(len(P) - 1, i + 1)]
         d = math.hypot(x1 - x0, y1 - y0) or 1
         N.append((-(y1 - y0) / d, (x1 - x0) / d))
+    bend = []                                                                 # a sharply folded elbow gets a round cap
+    for i in range(3, len(P) - 3):
+        a0 = math.atan2(P[i][1] - P[i - 3][1], P[i][0] - P[i - 3][0])
+        a1 = math.atan2(P[i + 3][1] - P[i][1], P[i + 3][0] - P[i][0])
+        if abs((a1 - a0 + math.pi) % math.tau - math.pi) > 0.9:
+            bend.append(P[i])
     light, base, dark = skin
     for q in range(-1, layers):
         f = 1.0 if q < 0 else 1 - 0.80 * q / (layers - 1)
@@ -100,7 +106,7 @@ def tube(ctx, pts, radii, skin, layers=16, edge=1.4):
         ctx.close_path()
         rgba(ctx, col)
         ctx.fill()
-        for (x, y, r) in (P[0], P[-1]):
+        for (x, y, r) in (P[0], P[-1], *bend):
             circle(ctx, x - 0.34 * r * (1 - f), y - 0.22 * r * (1 - f), r * f + e, col)
 
 
@@ -550,27 +556,70 @@ def prabha(ctx, x, y, r, t, a=1.0):
         stroke(ctx, GOLD, w, 0.95 * a)
 
 
-def krishna(ctx, x, y, s, t, pose="bless", a=1.0, flip=False):
-    """Gentle Shri Krishna. pose: bless | flute | stand."""
+def krishna_mouth(ctx, t, op):
+    """Moving lips over the painted smile: op 0..1 (talking or eating)."""
+    soft(ctx, 0, -779, 26, 15, mix(BLUE[1], BLUE[0], 0.45), 1.0)
+    soft(ctx, 0, -779, 20, 11, mix(BLUE[1], BLUE[0], 0.45), 1.0)
+    h = 1 + 7 * op
+    form(ctx, [(-13, -785.5), (-6, -785.6), (0, -784.6), (6, -785.6), (13, -785.5), (7, -779.5 + h), (0, -778 + h), (-7, -779.5 + h)], hexc("#C25A7C"), hexc("#A84468"),
+         (0, -787), (0, -770), k=0.14, w=0.8)
+    if op > 0.15:
+        form(ctx, [(-9, -783.5), (0, -783), (9, -783.5), (5, -782 + h * 0.8), (-5, -782 + h * 0.8)], hexc("#4A0E1E"), hexc("#2A060E"), (0, -784), (0, -774), k=0.14, w=0)
+
+
+def seat(ctx, skin, light, base, dark, border, feet=True):
+    """Crossed legs on the ground: hips at y = -452, ground at y = -322."""
+    for d in (1, -1):
+        form(ctx, [(d * -12, -474), (d * 62, -474), (d * 138, -432), (d * 184, -378), (d * 168, -334), (d * 60, -322), (d * -12, -340)], light if d < 0 else mix(base, light, 0.4),
+             base if d < 0 else dark, (-160, -450), (160, -330), k=0.15, w=1.8, blobs=[(d * 104 - 10, -408, 60, 34, light, 0.6), (d * 14, -360, 40, 50, dark, 0.5)],
+             inside=lambda d=d: [(ctx.move_to(d * 20, -468 + 14 * k), ctx.curve_to(d * 70, -452 + 22 * k, d * 120, -420 + 18 * k, d * 170, -380 + 12 * k),
+                                  stroke(ctx, dark, 3, 0.45)) for k in range(4)])
+        ctx.move_to(d * 168, -336)
+        ctx.curve_to(d * 110, -322, d * 60, -322, d * 8, -334)
+        stroke(ctx, border, 7)
+    if feet:
+        for d in (-1, 1):
+            form(ctx, [(d * 14, -352), (d * 48, -358), (d * 76, -344), (d * 74, -326), (d * 40, -320), (d * 12, -326)], skin[0], skin[2], (-70, -356), (70, -320), k=0.16, w=1.2)
+
+
+SIT = 322          # a seated figure is lowered by SIT * s so that it rests on the same ground y
+
+
+def krishna(ctx, x, y, s, t, pose="bless", a=1.0, flip=False, joints=None, kinds=("relaxed", "relaxed"), sit=False, front=None, look=0.0, mouth=None, halo=1.0):
+    """Gentle Shri Krishna. pose: bless | flute | stand. joints = (elbow, wrist, elbow, wrist), screen left arm first, for any other
+    gesture; front(ctx) draws a prop in his hand; mouth 0..1 moves the lips."""
     def draw():
         ctx.save()
         ctx.translate(x, y)
         ctx.scale(-s if flip else s, s)
-        prabha(ctx, 0, -812, 118, t)
+        if sit:
+            ctx.translate(0, SIT)
+        if halo > 0:
+            prabha(ctx, 0, -812, 118, t, halo)
         form(ctx, [(-52, -850), (-76, -740), (-84, -620), (-50, -604), (50, -604), (84, -620), (76, -740), (52, -850)],
              hexc("#26305A"), hexc("#080B18"), (-80, -800), (80, -620))
         sway = 10 * math.sin(t * 1.3)
         for d in (-1, 1):                                                     # red-gold uttariya hanging from both arms
-            form(ctx, [(d * 92, -640), (d * 118, -560), (d * 128 + sway, -330), (d * 138 + sway * 2, -170), (d * 108 + sway * 2, -160),
-                       (d * 98 + sway, -340), (d * 84, -560)], hexc("#FF9A5A"), hexc("#B02A1E"), (d * 84, 0), (d * 138, 0), k=0.14)
-            leg(ctx, d * 34, BLUE, d)
-        dhoti(ctx, t, hexc("#FFF0A0"), hexc("#FFC52E"), hexc("#B4690A"), border=hexc("#D8323E"))
+            form(ctx, [(d * 92, -640), (d * 118, -560), (d * 128 + sway, -420 if sit else -330), (d * 138 + sway * 2, -350 if sit else -170), (d * 108 + sway * 2, -346 if sit else -160),
+                       (d * 98 + sway, -430 if sit else -340), (d * 84, -560)], hexc("#FF9A5A"), hexc("#B02A1E"), (d * 84, 0), (d * 138, 0), k=0.14)
+            if not sit:
+                leg(ctx, d * 34, BLUE, d)
+        if sit:
+            seat(ctx, BLUE, hexc("#FFF0A0"), hexc("#FFC52E"), hexc("#B4690A"), hexc("#D8323E"))
+        else:
+            dhoti(ctx, t, hexc("#FFF0A0"), hexc("#FFC52E"), hexc("#B4690A"), border=hexc("#D8323E"))
         torso(ctx, BLUE)
         belt(ctx)
         haar(ctx, 44, 8, beads=9)
         haar(ctx, 74, 6, beads=13)
         flower_mala(ctx, t)
-        if pose == "flute":
+        if joints:
+            krishna_head(ctx, t, look)
+            if mouth is not None:
+                krishna_mouth(ctx, t, mouth)
+            arm(ctx, (-86, -690), joints[0], joints[1], BLUE, kind=kinds[0], side=-1)
+            arm(ctx, (86, -690), joints[2], joints[3], BLUE, kind=kinds[1])
+        elif pose == "flute":
             krishna_head(ctx, t)
             arm(ctx, (-86, -690), (-122, -604), (-40, -718), BLUE, kind="fist", side=-1, hs=0.8)
             arm(ctx, (86, -690), (132, -612), (66, -712), BLUE, kind="fist", hs=0.8)
@@ -584,7 +633,11 @@ def krishna(ctx, x, y, s, t, pose="bless", a=1.0, flip=False):
                 soft(ctx, 134, -738, 60, 60, GOLD_L, 0.35 + 0.1 * math.sin(t * 4))
             else:
                 arm(ctx, (86, -690), (124, -570), (106, -466), BLUE, side=-1)
-            krishna_head(ctx, t)
+            krishna_head(ctx, t, look)
+            if mouth is not None:
+                krishna_mouth(ctx, t, mouth)
+        if front:
+            front(ctx)
         ctx.restore()
     group(ctx, a, draw)
 

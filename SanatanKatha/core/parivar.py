@@ -26,8 +26,12 @@ BLOUSE = (hexc("#3FB08A"), hexc("#14765A"), hexc("#053528"))
 MOODS = {
     "calm": (0.50, 0, 0, 0, 0.0, -1.0), "sad": (0.36, 0, 5, 0, 0.0, 2.6), "cry": (0.28, 0, 7, 0, 2.2, 3.4),
     "shock": (1.10, 5, 3, 0, 5.5, 1.0), "hope": (0.62, 2, 3, 0, 1.0, -1.6), "smile": (0.34, 1, 1.5, 0, 1.2, -4.2),
-    "firm": (0.46, 0, 4.5, 1.0, 0.0, 1.8),
+    "firm": (0.46, 0, 4.5, 1.0, 0.0, 1.8), "anger": (0.72, -1, 0, 7.0, 0.0, 2.6), "bhav": (0.80, 3, 2.5, 0, 1.4, -3.2), "joy": (0.50, 5, -1.0, 0, 5.5, -5.5),
 }
+# who -> skin, sari, blouse. A new person also registers hair in HEADS; "maa" alone gets the lines of age.
+CAST = {"maa": (MAA_SKIN, SARI, BLOUSE), "ankit": (ANKIT_SKIN, SARI, BLOUSE)}
+WOMEN = {"maa"}
+HEADS = {}
 
 
 # =============================================================================
@@ -35,8 +39,8 @@ MOODS = {
 # =============================================================================
 def face(ctx, t, who, mood="calm", look=(0, 0), tear=0.0, talk=False, lit=0.0):
     """lit = warm light from a flame under the chin."""
-    woman = who == "maa"
-    light, base, dark = MAA_SKIN if woman else ANKIT_SKIN
+    woman = who in WOMEN
+    (light, base, dark), SARI, _ = CAST[who]
     wide, up, worry, frown, op, bend = MOODS[mood]
     if talk:
         op = 1.0 + 4.0 * abs(math.sin(t * 10)) * (0.5 + 0.5 * math.sin(t * 3.7))
@@ -57,7 +61,7 @@ def face(ctx, t, who, mood="calm", look=(0, 0), tear=0.0, talk=False, lit=0.0):
         (-44, 22, 12, 34, dark, 0.38), (-27, 33, 15, 10, dark, 0.22), (27, 33, 15, 10, dark, 0.28), (0, 50 + jaw, 16, 8, light, 0.35),
         (-19, -5, 17, 10, dark, 0.34), (19, -5, 17, 10, dark, 0.40), (0, -50, 48, 18, dark, 0.65),
         (-27, 15, 14, 9, (0.92, 0.30, 0.26), 0.26), (27, 15, 14, 9, (0.92, 0.30, 0.26), 0.26)])
-    if woman:                                                                 # the years on her face
+    if who == "maa":                                                          # the years on her face
         for d in (-1, 1):
             for pts, w, a in ((((10, 9), (15, 13), (24, 13), (30, 8)), 1.1, 0.28), (((12, 20), (19, 25), (22, 32), (21, 40)), 1.3, 0.24),
                               (((35, 0), (38, 1), (40, 2), (42, 4)), 0.9, 0.3), (((35, -3), (38, -4), (40, -5), (42, -6)), 0.9, 0.3)):
@@ -68,7 +72,7 @@ def face(ctx, t, who, mood="calm", look=(0, 0), tear=0.0, talk=False, lit=0.0):
             ctx.move_to(-18, -31 + 5 * j)
             ctx.curve_to(-7, -34 + 5 * j, 7, -34 + 5 * j, 18, -31 + 5 * j)
             stroke(ctx, dark, 0.9, 0.2)
-    else:
+    elif who == "ankit":
         soft(ctx, 0, 46, 30, 12, (0.30, 0.24, 0.24), 0.30)                    # a day-old stubble
     blink = (t * 0.31 + (0.4 if woman else 0)) % 1 > 0.965 and mood != "shock"
     for d in (-1, 1):
@@ -133,7 +137,9 @@ def face(ctx, t, who, mood="calm", look=(0, 0), tear=0.0, talk=False, lit=0.0):
                 line(ctx, [(d * 21, 6), (d * 25, lerp(6, y1, .6)), (d * 25.5, y1)], (0.90, 0.96, 1), 1.8, 0.45)
                 soft(ctx, d * 25.5, y1, 4.2, 5.0, (0.95, 0.98, 1), 1.0)
                 circle(ctx, d * 25.5 - 0.8, y1 - 1, 1.1, (1, 1, 1))
-    if woman:
+    if who in HEADS:
+        HEADS[who](ctx, t)
+    elif woman:
         maa_hair(ctx)
     else:
         ankit_hair(ctx)
@@ -383,7 +389,8 @@ def sleeves(ctx, joints, cloth, body, r=(27, 26, 24, 22), full=0.40, hole=76):
         stroke(ctx, cloth[2], 2.2, 0.75)
 
 
-def ankit(ctx, x, y, s, t, pose="stand", mood="sad", a=1.0, flip=False, down=0.0, walk=0.0, shiver=0.0, **kw):
+def ankit(ctx, x, y, s, t, pose="stand", mood="sad", a=1.0, flip=False, down=0.0, walk=0.0, shiver=0.0, joints=None, kind="relaxed", front=None, **kw):
+    """joints = (elbow, wrist) of the screen left arm, mirrored, for any other gesture; front(ctx) draws a prop over the hands."""
     def draw():
         ctx.save()
         ctx.translate(x + shiver * 3 * math.sin(t * 44), y - abs(math.sin(t * 6)) * 9 * s * walk)
@@ -407,6 +414,8 @@ def ankit(ctx, x, y, s, t, pose="stand", mood="sad", a=1.0, flip=False, down=0.0
             ctx.rotate(0.0006 * st)
         E, F = {"carry": ((-124, -566), (-114, -450)), "hug": ((-122, -570), (4, -562)), "paper": ((-130, -580), (-82, -600)),
                 "namaste": ((-122, -568), (-15, -606)), "read": ((-130, -572), (-74, -594))}.get(pose, ((-124, -566), (-114, -450)))
+        if joints:
+            E, F = joints
         full = 0.40 if pose in ("stand", "carry") else 0.30
         shirt(ctx, t)
         sleeves(ctx, [((d * 88, -684), (-d * E[0], E[1]), (-d * F[0], F[1])) for d in (-1, 1)], SHIRT, lambda: shirt(ctx, t), full=full)
@@ -418,7 +427,10 @@ def ankit(ctx, x, y, s, t, pose="stand", mood="sad", a=1.0, flip=False, down=0.0
         def haath(d, kind="relaxed", side=1):
             fore(ctx, (-d * E[0], E[1]), (-d * F[0], F[1]), SHIRT, ANKIT_SKIN, kind, side, full)
 
-        if pose == "carry":
+        if joints:
+            haath(-1, kind, -1)
+            haath(1, kind)
+        elif pose == "carry":
             haath(-1)
             kitab(ctx, 118, -418, 0.98, 0.07 * math.sin(t * 3) + 0.10 * math.sin(t * 6) * walk)
             haath(1, "fist", -1)
@@ -448,6 +460,8 @@ def ankit(ctx, x, y, s, t, pose="stand", mood="sad", a=1.0, flip=False, down=0.0
         else:
             haath(-1)
             haath(1, side=-1)
+        if front:
+            front(ctx)
         ctx.restore()
     group(ctx, a, draw)
 
@@ -472,7 +486,9 @@ def marksheet(ctx, x, y, s, ang):
 
 
 def maa(ctx, x, y, s, t, pose="shelter", mood="sad", a=1.0, flip=False, shiver=0.0, hot=0.0, lit_lamp=1.0, wind=0.0, outer=None, outer_gap=0.0,
-        halo=0.55, **kw):
+        halo=0.55, who="maa", joints=None, kinds=("relaxed", "relaxed"), sit=False, front=None, **kw):
+    """joints = (elbow, wrist, elbow, wrist) overrides the pose (screen left arm first); front(ctx) draws a prop over the hands."""
+    MAA_SKIN, SARI, BLOUSE = CAST[who]
     L, B, D = SARI
 
     def draw():
@@ -481,7 +497,7 @@ def maa(ctx, x, y, s, t, pose="shelter", mood="sad", a=1.0, flip=False, shiver=0
         ctx.scale(-s if flip else s, s)
         sway = 5 * math.sin(t * 1.6)
         # falling end of the pallu behind her
-        form(ctx, [(50, -724), (92, -700), (118, -560), (126 + sway, -360), (134 + sway, -200), (84 + sway, -190), (78, -380), (56, -560)], B, D, (50, -600), (134, -300), k=0.14)
+        form(ctx, [(50, -724), (92, -700), (118, -560), (126 + sway, -360), (134 + sway, -330 if sit else -200), (84 + sway, -326 if sit else -190), (78, -380), (56, -560)], B, D, (50, -600), (134, -300), k=0.14)
 
         def pleats():
             for k in range(-3, 4):
@@ -493,12 +509,21 @@ def maa(ctx, x, y, s, t, pose="shelter", mood="sad", a=1.0, flip=False, shiver=0
                 for py in range(6):
                     circle(ctx, px * 26 + (13 if py % 2 else 0), -400 + 62 * py, 3.4, GOLD_L, 0.75)
 
-        form(ctx, [(-58, -460), (58, -460), (80, -330), (96, -140), (108 + sway, -14), (0, -4), (-108 + sway, -14), (-96, -140), (-80, -330)], mix(B, L, 0.4), D, (-90, -300), (100, -200),
-             k=0.10, w=1.8, inside=pleats, blobs=[(-44, -280, 30, 170, L, 0.5), (80, -220, 30, 220, D, 0.8)])
-        for w, c in ((17, GOLD_D), (13, GOLD), (3, GOLD_L)):
-            ctx.move_to(-105 + sway, -26)
-            ctx.curve_to(-50, -12, 50, -12, 105 + sway, -26)
-            stroke(ctx, c, w)
+        if sit:                                                               # folded legs under the sari
+            form(ctx, [(-60, -470), (60, -470), (124, -424), (186, -366), (178, -322), (0, -314), (-178, -322), (-186, -366), (-124, -424)], mix(B, L, 0.45), D,
+                 (-120, -450), (120, -320), k=0.15, w=1.8, blobs=[(-110, -396, 60, 34, L, 0.6), (110, -396, 56, 30, L, 0.25), (0, -360, 50, 60, D, 0.6)],
+                 inside=lambda: [(ctx.move_to(q * 12, -462), ctx.curve_to(q * 30, -420, q * 46, -380, q * 44, -318), stroke(ctx, D, 5, 0.45)) for q in range(-4, 5)])
+            for w, c in ((13, GOLD_D), (9, GOLD), (2, GOLD_L)):
+                ctx.move_to(-176, -328)
+                ctx.curve_to(-70, -312, 70, -312, 176, -328)
+                stroke(ctx, c, w)
+        else:
+            form(ctx, [(-58, -460), (58, -460), (80, -330), (96, -140), (108 + sway, -14), (0, -4), (-108 + sway, -14), (-96, -140), (-80, -330)], mix(B, L, 0.4), D, (-90, -300), (100, -200),
+                 k=0.10, w=1.8, inside=pleats, blobs=[(-44, -280, 30, 170, L, 0.5), (80, -220, 30, 220, D, 0.8)])
+            for w, c in ((17, GOLD_D), (13, GOLD), (3, GOLD_L)):
+                ctx.move_to(-105 + sway, -26)
+                ctx.curve_to(-50, -12, 50, -12, 105 + sway, -26)
+                stroke(ctx, c, w)
         def body():
             form(ctx, [(-30, -728), (-78, -712), (-88, -682), (-74, -620), (-62, -556), (-58, -450), (58, -450), (62, -556), (74, -620), (88, -682), (78, -712), (30, -728)], BLOUSE[1], BLOUSE[2],
                  (-70, -700), (70, -500), k=0.13, blobs=[(-40, -650, 34, 40, BLOUSE[0], 0.8), (70, -600, 26, 90, BLOUSE[2], 0.8)])
@@ -526,12 +551,13 @@ def maa(ctx, x, y, s, t, pose="shelter", mood="sad", a=1.0, flip=False, shiver=0
              "hold": ((-128, -566), (-42, -548), (128, -566), (42, -548)),
              "sir": ((-166, -764), (-218, -900), (120, -570), (40, -530))}.get(
             pose, ((-118, -566), (-18, -536), (118, -566), (18, -536)))
+        J = joints or J
         body()
         sleeves(ctx, [((-80, -684), J[0], J[1]), ((80, -684), J[2], J[3])], BLOUSE, body, r=(24, 22, 20, 18), full=0.0, hole=68)
         ctx.save()
         ctx.translate(0, -800 + (3 if mood in ("sad", "cry", "firm") else 0))
         ctx.rotate(0.015 * math.sin(t * 1.2) + (-0.07 if pose == "sir" else 0))
-        face(ctx, t, "maa", mood, **kw)
+        face(ctx, t, who, mood, **kw)
         ctx.restore()
 
         def haath(el, wr, kind, side=1, hs=0.9):
@@ -556,7 +582,10 @@ def maa(ctx, x, y, s, t, pose="shelter", mood="sad", a=1.0, flip=False, shiver=0
                 stroke(ctx, hexc("#4A0A0A"), 1)
                 ctx.restore()
 
-        if pose == "shelter":
+        if joints:
+            haath(J[0], J[1], kinds[0], side=-1)
+            haath(J[2], J[3], kinds[1], side=1)
+        elif pose == "shelter":
             haath(J[0], J[1], None)
             haath(J[2], J[3], None)
             held_lamp(ctx, 0, -572, 0.86, t, MAA_SKIN, lit_lamp, wind, hot, halo, outer, outer_gap)
@@ -570,6 +599,8 @@ def maa(ctx, x, y, s, t, pose="shelter", mood="sad", a=1.0, flip=False, shiver=0
         else:
             haath(J[0], J[1], "relaxed", side=-1)
             haath(J[2], J[3], "relaxed")
+        if front:
+            front(ctx)
         ctx.restore()
     group(ctx, a, draw)
 

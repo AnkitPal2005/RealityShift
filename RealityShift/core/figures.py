@@ -17,8 +17,15 @@ OLIVE = (hexc("#8E9A60"), hexc("#5D6B3A"), hexc("#2A331A"))
 KHAKI = (hexc("#D8C08A"), hexc("#AD9158"), hexc("#5A4724"))
 NAVY = (hexc("#FFFFFF"), hexc("#DDE4EE"), hexc("#7F8CA4"))
 COAT = (hexc("#FFFFFF"), hexc("#DCE6EE"), hexc("#7E93A6"))
+PARKA = (hexc("#FFFFFF"), hexc("#D8E2EE"), hexc("#7488A6"))
+PARKA_K = (hexc("#E8C88A"), hexc("#B88E50"), hexc("#5A3E1E"))
+GLOVE = (hexc("#6A5A4A"), hexc("#3E342C"), hexc("#16120E"))
+CAMO = (hexc("#D0C49A"), hexc("#A39A6E"), hexc("#4A4830"))
+CAMO_BITS = (hexc("#3E6A48"), hexc("#A8683E"), hexc("#2E3A2A"), hexc("#D6CCA4"))
 HAIR = hexc("#17131C")
 _CACHE = {}
+SPAN = [-200, W + 200]      # painted width of every place; core/widescreen.py widens it for 16:9
+MARGIN = [100]
 
 
 def mix(a, b, u):
@@ -28,16 +35,16 @@ def mix(a, b, u):
 def cached(key, draw):
     """Heavy static art is drawn once (100 px margin) and reused in every frame."""
     if key not in _CACHE:
-        sf = cairo.ImageSurface(cairo.FORMAT_ARGB32, W + 200, H + 200)
+        sf = cairo.ImageSurface(cairo.FORMAT_ARGB32, W + 2 * MARGIN[0], H + 200)
         c = cairo.Context(sf)
-        c.translate(100, 100)
+        c.translate(MARGIN[0], 100)
         draw(c)
         _CACHE[key] = sf
     return _CACHE[key]
 
 
 def stamp(ctx, sf, a=1.0):
-    ctx.set_source_surface(sf, -100, -100)
+    ctx.set_source_surface(sf, -MARGIN[0], -100)
     ctx.paint_with_alpha(a)
 
 
@@ -46,7 +53,7 @@ def vgrad(ctx, stops, y0=0, y1=H):
     for at, c in stops:
         g.add_color_stop_rgb(at, *hexc(c)[:3])
     ctx.set_source(g)
-    ctx.rectangle(-200, y0 - (200 if y0 == 0 else 0), W + 400, y1 - y0 + 400)
+    ctx.rectangle(SPAN[0], y0 - (200 if y0 == 0 else 0), SPAN[1] - SPAN[0], y1 - y0 + 400)
     ctx.fill()
 
 
@@ -211,6 +218,24 @@ WHO = {
               "iris": "#3A2414"},
     "captain": {"skin": FAIR, "cloth": NAVY, "hat": "peaked", "hatc": NAVY, "band": "#151A28", "hair": "#3A2A20", "age": 0.45,
                 "rank": True, "iris": "#3E5A6A", "medals": 2, "beard": "#4A3628", "tache": "#4A3628"},
+    "snow": {"skin": DEEP, "cloth": PARKA, "hat": "hood", "hatc": PARKA, "tache": "#17131C", "hair": "#17131C", "age": 0.1, "iris": "#3A2414",
+             "glove": GLOVE},
+    "snow2": {"skin": TAN, "cloth": PARKA, "hat": "hood", "hatc": PARKA, "tache": "#17131C", "beard": "#1E181C", "hair": "#17131C", "age": 0.2,
+              "iris": "#3A2414", "glove": GLOVE},
+    "snow_pak": {"skin": FAIR, "cloth": PARKA_K, "hat": "hood", "hatc": PARKA_K, "tache": "#2A1E18", "hair": "#2A1E18", "age": 0.5, "iris": "#4A3A22",
+                 "glove": GLOVE, "full": True},
+    "hoon": {"skin": TAN, "cloth": OLIVE, "hat": "peaked", "hatc": OLIVE, "band": "#B3202A", "tache": "#3A3430", "hair": "#4A4440", "age": 0.7,
+             "rank": True, "iris": "#3A2414", "medals": 3},
+    "pak_gen": {"skin": FAIR, "cloth": KHAKI, "hat": "peaked", "hatc": KHAKI, "band": "#8A1A22", "tache": "#1C1614", "hair": "#2A2424", "age": 0.6,
+                "rank": True, "iris": "#3A2414", "medals": 3, "full": True},
+    "tailor": {"skin": (hexc("#FBDCC4"), hexc("#E4B294"), hexc("#96604A")), "cloth": (hexc("#7A8AA8"), hexc("#4A5874"), hexc("#1E2638")), "hat": "hair",
+               "tache": "#A89A88", "hair": "#A89A88", "age": 1.0, "iris": "#4A7A9A", "medals": 0},
+    "colonel": {"skin": TAN, "cloth": CAMO, "hat": "beret", "hatc": (hexc("#3E8A5A"), hexc("#1A5436"), hexc("#08281A")), "tache": "#17131C",
+                "hair": "#17131C", "age": 0.4, "rank": True, "iris": "#3A2414", "medals": 0, "camo": True},
+    "fauji": {"skin": DEEP, "cloth": CAMO, "hat": "helmet", "hatc": (hexc("#A8A070"), hexc("#6E6A44"), hexc("#34331E")), "tache": "#17131C",
+              "hair": "#17131C", "age": 0.1, "iris": "#3A2414", "camo": True},
+    "fauji2": {"skin": TAN, "cloth": CAMO, "hat": "turban", "hatc": (hexc("#5A8A5A"), hexc("#2E5A38"), hexc("#12281A")), "tache": "#17131C",
+               "beard": "#1E181C", "hair": "#17131C", "age": 0.1, "iris": "#3A2414", "camo": True},
     "engineer": {"skin": TAN, "cloth": COAT, "hat": "bun", "hair": "#1A1418", "age": 0.0, "iris": "#3A2212", "woman": True,
                  "glasses": True, "medals": 0},
 }
@@ -263,8 +288,51 @@ def star(ctx, x, y, r, c):
     ctx.fill()
 
 
+def camo(ctx, x0, y0, x1, y1, seed=0, n=90, s=1.0):
+    """Digital camouflage: clusters of small squares (the caller sets the clip)."""
+    for k in range(n):
+        x, y = lerp(x0, x1, rnd(k, seed)), lerp(y0, y1, rnd(k, seed + 1))
+        c = CAMO_BITS[k % 4]
+        for j in range(5):
+            q = 5 * s * (1 + int(2.6 * rnd(j, k)))
+            ctx.rectangle(5 * s * round((x + 16 * s * (rnd(j, k + 1) - .5)) / (5 * s)), 5 * s * round((y + 12 * s * (rnd(j, k + 2) - .5)) / (5 * s)), q * 1.5, q * .8)
+        rgba(ctx, c, .62)
+        ctx.fill()
+
+
 def hat(ctx, p, t):
     kind = p["hat"]
+    if kind == "hair":
+        hi, lo = mix(hexc(p["hair"]), (1, 1, 1), .3), mix(hexc(p["hair"]), (0, 0, 0), .25)
+        form(ctx, [(-47, 0), (-51, -30), (-36, -60), (-4, -70), (32, -62), (50, -32), (47, 0), (42, -24), (26, -44), (-14, -42), (-38, -30)], hi, lo,
+             (-40, -64), (44, 0), k=.17, w=1)
+        return
+    if kind == "hood":                                                         # fur-edged parka hood with snow goggles pushed up
+        light, base, dark = p["hatc"]
+        ctx.save()
+        ctx.set_fill_rule(cairo.FILL_RULE_EVEN_ODD)
+        smooth(ctx, [(-66, 64), (-72, 10), (-66, -46), (-40, -84), (0, -98), (40, -84), (66, -46), (72, 10), (66, 64), (40, 100), (-40, 100)], k=.17)
+        smooth(ctx, [(-44, 24), (-47, -8), (-42, -36), (0, -48), (42, -36), (47, -8), (44, 24), (26, 56), (0, 66), (-26, 56)], k=.17)
+        g = cairo.LinearGradient(-60, -80, 66, 70)
+        g.add_color_stop_rgb(0, *light)
+        g.add_color_stop_rgb(.5, *base)
+        g.add_color_stop_rgb(1, *dark)
+        ctx.set_source(g)
+        ctx.fill_preserve()
+        stroke(ctx, mix(dark, (0, 0, 0), .4), 1.6, .8)
+        ctx.restore()
+        for j, (rx, ry, c) in enumerate(((55, 68, "#5A3E28"), (52, 64, "#8A6644"), (49, 60, "#B8946A"), (46, 57, "#E2C8A0"))):
+            for k in range(90):
+                an = (k + .8 * rnd(k, j + 8)) * math.tau / 90
+                x, y = rx * math.cos(an), 6 + ry * math.sin(an)
+                ln, an2 = 8 + 8 * rnd(k, j), an + 1.1 * (rnd(k, j + 4) - .5) + .08 * math.sin(t * 5 + k)
+                ctx.move_to(x - 4 * math.cos(an), y - 4 * math.sin(an))
+                ctx.curve_to(x + ln * .4 * math.cos(an), y + ln * .4 * math.sin(an), x + ln * .7 * math.cos(an2), y + ln * .7 * math.sin(an2),
+                             x + ln * math.cos(an2), y + ln * math.sin(an2))
+                stroke(ctx, hexc(c), 1.9, .9)
+        form(ctx, [(-40, -44), (0, -52), (40, -44), (38, -24), (8, -24), (0, -29), (-8, -24), (-38, -24)], hexc("#FFB04A"), hexc("#6A1E3A"), (-34, -50), (34, -22),
+             k=.12, w=3.4, edge=hexc("#1A1A22"), blobs=[(-20, -40, 14, 4, (1, 1, 1), .85)])
+        return
     if kind == "bun":
         hi, lo = mix(hexc(p["hair"]), (1, .8, .8), .22), hexc(p["hair"])
         form(ctx, [(-48, 6), (-52, -30), (-34, -62), (0, -70), (34, -62), (52, -30), (48, 6), (40, -20), (22, -40), (-4, -46),
@@ -481,6 +549,14 @@ def torso(ctx, p, t, medals=True, epaulettes=True):
                 for j in range(3):
                     star(ctx, d * (54 + 14 * j), -705 + 2.4 * j, 5.5, GOLD_L)
                 form(ctx, [(d * 22, -716), (d * 34, -710), (d * 30, -690), (d * 20, -698)], hexc("#D83A40"), hexc("#7A1016"), (d * 20, -716), (d * 34, -690), k=.05, w=1)
+    if p.get("camo"):
+        ctx.save()
+        smooth(ctx, [(-26, -722), (-sh + 8, -706), (-sh - 8, -674), (-sh + 6, -600), (-wa - 4, -520), (-wa - 2, -440), (wa + 2, -440), (wa + 4, -520),
+                     (sh - 6, -600), (sh + 8, -674), (sh - 8, -706), (26, -722)], k=.13)
+        ctx.clip()
+        camo(ctx, -110, -724, 110, -440, 5, 110)
+        soft(ctx, 80, -560, 40, 150, dark, .6)
+        ctx.restore()
     if medals:
         cols = ("#C8323E", "#2E6AB8", "#E8B030", "#2E8A4E", "#E8E2D4", "#7A3E9A")
         for k in range(p.get("medals", 0) * 2):
@@ -503,7 +579,7 @@ def sleeve(ctx, p, sh, el, wr, kind="relaxed", side=1, hs=1.0):
     cl = p["cloth"]
     ang = math.atan2(wr[1] - el[1], wr[0] - el[0]) + math.pi / 2
     if kind:
-        hand(ctx, wr[0], wr[1], ang, p["skin"], kind, hs, side)
+        hand(ctx, wr[0], wr[1], ang, p.get("glove", p["skin"]), kind, hs, side)
     cx, cy = lerp(el[0], wr[0], .92), lerp(el[1], wr[1], .92)
     P = [sh, (lerp(sh[0], el[0], .4), lerp(sh[1], el[1], .4))]
     a, b = (lerp(sh[0], el[0], .72), lerp(sh[1], el[1], .72)), (lerp(el[0], cx, .28), lerp(el[1], cy, .28))
@@ -512,6 +588,17 @@ def sleeve(ctx, p, sh, el, wr, kind="relaxed", side=1, hs=1.0):
         P.append(tuple((1 - u) ** 2 * a[n] + 2 * u * (1 - u) * el[n] + u * u * b[n] for n in (0, 1)))
     P.append((cx, cy))
     tube(ctx, P, [27, 27, 25, 24.5, 24, 23, 22, 17], cl)
+    if p.get("camo"):
+        for i in range(len(P) - 1):
+            for j in range(4):
+                u, v = rnd(j, i + 7), (rnd(j, i + 9) - .5) * 26
+                x, y = lerp(P[i][0], P[i + 1][0], u), lerp(P[i][1], P[i + 1][1], u)
+                a = math.atan2(P[i + 1][1] - P[i][1], P[i + 1][0] - P[i][0]) + math.pi / 2
+                x, y = x + v * math.cos(a), y + v * math.sin(a)
+                for q in range(3):
+                    ctx.rectangle(x - 7 + 5 * q, y - 4 + 4 * (q % 2), 9, 5)
+                rgba(ctx, CAMO_BITS[(i + j) % 4], .62)
+                ctx.fill()
     nx, ny = math.cos(ang), math.sin(ang)
     line(ctx, [(cx - nx * 17, cy - ny * 17), (cx + nx * 17, cy + ny * 17)], cl[2], 3, .8)
     for q in (.35, .7):                                                       # creases at the elbow
@@ -532,6 +619,12 @@ def legs(ctx, p, walk=0.0):
         form(ctx, [(d * -4, -446), (d * 68, -446), (x + d * 34, -240), (x + d * 25, -70 + ft), (x - d * 22, -70 + ft), (x - d * 26, -240)],
              mix(base, light, .4 if d < 0 else .1), mix(base, dark, .6), (x - 34, 0), (x + 36, 0), k=.10, w=1.6,
              blobs=[(x - 8, -300, 12, 130, light, .35), (d * 6, -320, 16, 150, dark, .6), (x, -230, 34, 12, dark, .4), (x, -110 + ft, 30, 10, dark, .4)])
+        if p.get("camo"):
+            ctx.save()
+            smooth(ctx, [(d * -4, -446), (d * 68, -446), (x + d * 34, -240), (x + d * 25, -70 + ft), (x - d * 22, -70 + ft), (x - d * 26, -240)], k=.10)
+            ctx.clip()
+            camo(ctx, x - 50, -446, x + 50, -70, 11 + d, 60)
+            ctx.restore()
         form(ctx, [(x - 24, -78 + ft), (x + 24, -78 + ft), (x + 26, -30 + ft), (x + 30 + d * 6, -2 + ft), (x - 30 + d * 6, -2 + ft), (x - 26, -30 + ft)],
              hexc("#4A3A30"), hexc("#0E0A08"), (x - 24, -70 + ft), (x + 30, ft), k=.10, w=1.6, blobs=[(x - 8, -24 + ft, 12, 9, (1, 1, 1), .4)])
 
@@ -573,8 +666,10 @@ def paper(ctx, x, y, ang, s=1.0, sign=0.0):
     ctx.restore()
 
 
-def person(ctx, x, y, s, t, who, pose="stand", mood="calm", flip=False, walk=False, a=1.0, shiver=0.0, full=True, epaulettes=True, skip=0, **fk):
-    """pose: stand | attention | salute | show (holds the paper high) | guard (rifle across) | behind (hands back) | cheer | point."""
+def person(ctx, x, y, s, t, who, pose="stand", mood="calm", flip=False, walk=False, a=1.0, shiver=0.0, full=True, epaulettes=True, skip=0, arms=None, front=None,
+           **fk):
+    """pose: stand | attention | salute | show (holds the paper high) | guard (rifle across) | behind (hands back) | cheer | point | none.
+    arms / front: own drawing in rig units, after the body / after the face (use with pose="none")."""
     p = WHO[who]
     ctx.save()
     br = 2.2 * math.sin(t * 1.9 + len(who))
@@ -623,11 +718,15 @@ def person(ctx, x, y, s, t, who, pose="stand", mood="calm", flip=False, walk=Fal
         rifle(ctx, 4, -560, -0.62, 0.95)
         sleeve(ctx, p, ls, (-128, -560), (-58, -512), "fist", -1)
         sleeve(ctx, p, rs, (124, -570), (70, -616), "fist", 1)
+    if arms:
+        arms()
     ctx.save()
     ctx.translate(0, -792)
     ctx.scale(1.08, 1.08)
     face(ctx, t, who, mood, **fk)
     ctx.restore()
+    if front:
+        front()
     if a < 1:
         ctx.pop_group_to_source()
         ctx.paint_with_alpha(a)
@@ -715,7 +814,7 @@ def sparks(ctx, t, n, c, y0=1300, y1=200, seed=0, a=1.0, r=1.0):
 
 def flash(ctx, t, at, c, a, dur):
     if at <= t < at + dur:
-        ctx.rectangle(-200, -200, W + 400, H + 400)
+        ctx.rectangle(SPAN[0], -200, SPAN[1] - SPAN[0], H + 400)
         rgba(ctx, c, a * (1 - (t - at) / dur))
         ctx.fill()
 
