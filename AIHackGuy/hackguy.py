@@ -13,9 +13,15 @@ from shade import darker, lighter, mix  # noqa: E402,F401
 
 W, H = 1080, 1920
 CYAN, WHITE, GOLD, INK = (0.25, 0.95, 1.0), (1, 1, 1), (1.0, 0.84, 0.2), (0.05, 0.05, 0.10)
-HOODIE = {"blue": (0.20, 0.42, 0.92), "red": (0.92, 0.22, 0.26), "green": (0.14, 0.72, 0.40), "orange": (1.0, 0.54, 0.10), "violet": (0.60, 0.34, 0.90)}
+HOODIE = {"chotu": (0.62, 0.20, 0.20), "blue": (0.20, 0.42, 0.92), "red": (0.92, 0.22, 0.26), "green": (0.14, 0.72, 0.40), "orange": (1.0, 0.54, 0.10), "violet": (0.60, 0.34, 0.90),
+          "teal": (0.18, 0.50, 0.60), "kurta": (0.93, 0.91, 0.85), "mustard": (0.86, 0.64, 0.18), "olive": (0.40, 0.48, 0.26), "pink": (0.92, 0.46, 0.62)}
 SKIN, HAIR = (0.87, 0.63, 0.46), (0.13, 0.09, 0.11)
 GIRL_SKIN, GIRL_HAIR = (0.95, 0.73, 0.56), (0.28, 0.13, 0.10)
+CHOTU_SKIN, CHOTU_HAIR = (0.76, 0.52, 0.36), (0.07, 0.05, 0.05)
+LOOKS = {"girl": (GIRL_SKIN, GIRL_HAIR), "chotu": (CHOTU_SKIN, CHOTU_HAIR), "man": ((0.84, 0.60, 0.44), (0.10, 0.07, 0.06)),
+         "uncle": ((0.70, 0.47, 0.33), (0.66, 0.66, 0.68)), "man2": ((0.62, 0.42, 0.29), (0.06, 0.05, 0.05))}
+SHIRT = ("chotu", "man", "man2", "uncle")                               # townsfolk in shirts: no glasses, no headphones
+PANTS = {"chotu": (0.46, 0.38, 0.27), "man": (0.16, 0.18, 0.24), "uncle": (0.90, 0.88, 0.82), "man2": (0.30, 0.30, 0.36)}
 WIRE = [False]                                                 # True: draw the real control points instead of paint
 
 
@@ -131,6 +137,10 @@ def head(ctx, t, mood, talk, look, helmet, who="guy"):
     F(ctx, [(-88, -40), (-91, 10), (-80, 54), (-48, 92), (-16, 107), (16, 107), (48, 92), (80, 54), (91, 10), (88, -40), (58, -100), (-58, -100)], SKIN,
       [(-34, -30, 60, 46, (1, 0.90, 0.76), 0.45), (-52, 44, 28, 20, (0.98, 0.42, 0.36), 0.35), (52, 44, 28, 20, (0.98, 0.42, 0.36), 0.35),
        (84, 20, 30, 80, (0.50, 0.24, 0.22), 0.4), (0, 100, 50, 18, (0.5, 0.24, 0.2), 0.35)], edge=2.6)
+    if who in ("chotu", "uncle", "man2"):                      # stubble / beard
+        S(ctx, 0, 78, 74, 34, (0.22, 0.13, 0.10), 0.45)
+        S(ctx, -58, 50, 26, 40, (0.22, 0.13, 0.10), 0.25)
+        S(ctx, 58, 50, 26, 40, (0.22, 0.13, 0.10), 0.25)
     up = {"happy": 4, "wow": 15, "sus": 2, "scared": 12}[mood]
     blink = (t * 0.37 + 0.2) % 1 > 0.955
     for s in (-1, 1):
@@ -153,6 +163,8 @@ def head(ctx, t, mood, talk, look, helmet, who="guy"):
             L(ctx, [(x + s * 20, -2), (x + s * 28, -9), (x + s * 33, -18)], 4.5, INK)
             S(ctx, x + s * 18, 36, 20, 12, (1, 0.40, 0.45), 0.45)
             continue
+        if who in SHIRT:
+            continue
         ctx.new_path()                                         # glasses
         rrect(ctx, x - 33, -27, 66, 64, 24)
         ctx.set_source_rgba(0.7, 0.9, 1, 0.10)
@@ -165,6 +177,8 @@ def head(ctx, t, mood, talk, look, helmet, who="guy"):
         L(ctx, [(-5, 2), (0, -2), (5, 2)], 6, (0.10, 0.10, 0.17))
     S(ctx, 5, 34, 13, 17, (0.55, 0.26, 0.20), 0.45)
     L(ctx, [(-8, 41), (0, 46), (9, 41)], 3, darker(SKIN, 0.45))
+    if who in ("chotu", "uncle", "man2"):                      # moustache
+        F(ctx, [(-34, 56), (-16, 47), (0, 51), (16, 47), (34, 56), (16, 54), (0, 57), (-16, 54)], HAIR, edge=1.5, k=0.12)
     if talk > 0.06:
         h, w = 5 + 21 * talk, 27 - 6 * talk
         F(ctx, [(-w, 62), (0, 58), (w, 62), (w * 0.7, 62 + h), (0, 65 + h * 1.15), (-w * 0.7, 62 + h)], (0.38, 0.07, 0.10), [(0, 66 + h, 17, 9, (0.95, 0.42, 0.42), 0.9)], edge=2.5)
@@ -186,7 +200,10 @@ def head(ctx, t, mood, talk, look, helmet, who="guy"):
       [(-30, -128, 60, 20, (0.45, 0.40, 0.60), 0.8), (40, -138, 40, 14, (0.45, 0.40, 0.60), 0.5)], edge=2.5, k=0.17)
     for x0, y0, x1, y1 in ((-60, -84, -20, -140), (-22, -86, 24, -148), (22, -76, 62, -136), (58, -80, 90, -112)):
         L(ctx, [(x0, y0), ((x0 + x1) / 2 - 8, (y0 + y1) / 2 - 8), (x1, y1)], 3, (0.36, 0.31, 0.46), 0.7)
-    if not helmet:                                             # headphones
+    if who == "chotu":                                         # messy tufts on top
+        for x0, a in ((-50, -0.5), (-10, -0.15), (30, 0.2), (66, 0.5)):
+            F(ctx, [(x0 - 22, -130), (x0 + 60 * math.sin(a), -186 + 10 * abs(a)), (x0 + 24, -132)], HAIR, edge=2, k=0.1)
+    if not helmet and who == "guy":                            # headphones
         T(ctx, [(-106, 2), (-120, -84), (-70, -164), (0, -186), (70, -164), (120, -84), (106, 2)], 17, (0.90, 0.92, 0.97))
         for s in (-1, 1):
             F(ctx, [(s * 88, -30), (s * 112, -38), (s * 132, -18), (s * 134, 24), (s * 114, 46), (s * 90, 38)], (0.16, 0.17, 0.26), edge=2.5)
@@ -196,9 +213,9 @@ def head(ctx, t, mood, talk, look, helmet, who="guy"):
 
 def guy(ctx, x, y, s, t, hoodie="blue", left="down", right="down", mood="happy", talk=0.0, look=(0, 0), tilt=0.0, helmet=False, legs=False, swing=0.0, kick=0.0, who="guy"):
     global SKIN, HAIR
-    if who == "girl" and SKIN != GIRL_SKIN:                    # same body, her own skin and hair
+    if who in LOOKS and (SKIN, HAIR) != LOOKS[who]:          # same body, own skin and hair
         old = SKIN, HAIR
-        SKIN, HAIR = GIRL_SKIN, GIRL_HAIR
+        SKIN, HAIR = LOOKS[who]
         try:
             return guy(ctx, x, y, s, t, hoodie, left, right, mood, talk, look, tilt, helmet, legs, swing, kick, who)
         finally:
@@ -213,22 +230,67 @@ def guy(ctx, x, y, s, t, hoodie="blue", left="down", right="down", mood="happy",
     if legs:
         for d in (-1, 1):
             k = kick * d
-            T(ctx, [(d * 74, 560), (d * 84 + 20 * k, 740 - 30 * abs(k)), (d * 84 - 24 * k, 940 - 50 * abs(k))], 112, (0.20, 0.23, 0.40))
+            T(ctx, [(d * 74, 560), (d * 84 + 20 * k, 740 - 30 * abs(k)), (d * 84 - 24 * k, 940 - 50 * abs(k))], 112, PANTS.get(who, (0.20, 0.23, 0.40)))
             fx, fy = d * 92 - 26 * k, 990 - 54 * abs(k)
-            F(ctx, [(fx - 54, fy - 34), (fx + 36, fy - 36), (fx + 60, fy + 12), (fx + 58, fy + 34), (fx - 58, fy + 34), (fx - 62, fy)], (0.94, 0.95, 0.98), edge=3)
-            L(ctx, [(fx - 56, fy + 26), (fx + 56, fy + 26)], 9, col)
-    F(ctx, [(-132, 168), (-140, 98), (-88, 56), (88, 56), (140, 98), (132, 168), (0, 220)], darker(col, 0.35), [(0, 120, 100, 60, (0, 0, 0.08), 0.6)], edge=3)
+            if who in ("chotu", "uncle"):                      # chappal
+                O(ctx, fx, fy + 10, 46, 26, SKIN, edge=2)
+                F(ctx, [(fx - 64, fy + 22), (fx + 64, fy + 22), (fx + 60, fy + 40), (fx - 60, fy + 40)], (0.40, 0.24, 0.14), edge=2, k=0.05)
+                L(ctx, [(fx - 30, fy + 20), (fx, fy - 6), (fx + 30, fy + 20)], 10, (0.40, 0.24, 0.14))
+            else:
+                F(ctx, [(fx - 54, fy - 34), (fx + 36, fy - 36), (fx + 60, fy + 12), (fx + 58, fy + 34), (fx - 58, fy + 34), (fx - 62, fy)], (0.94, 0.95, 0.98), edge=3)
+                L(ctx, [(fx - 56, fy + 26), (fx + 56, fy + 26)], 9, col)
+    if who not in SHIRT:                                       # hood behind the neck
+        F(ctx, [(-132, 168), (-140, 98), (-88, 56), (88, 56), (140, 98), (132, 168), (0, 220)], darker(col, 0.35), [(0, 120, 100, 60, (0, 0, 0.08), 0.6)], edge=3)
     for d, p in ((-1, left), (1, right)):
         if p == "down":
             arm(ctx, d, p, col, t)
-    F(ctx, [(-74, 146), (-148, 168), (-190, 226 + br), (-180, 400), (-172, 572), (0, 584), (172, 572), (180, 400), (190, 226 + br), (148, 168), (74, 146)], col,
+    torso = [(-74, 146), (-148, 168), (-190, 226 + br), (-180, 400), (-172, 572), (0, 584), (172, 572), (180, 400), (190, 226 + br), (148, 168), (74, 146)]
+    F(ctx, torso, col,
       [(-90, 250, 90, 120, lighter(col, 0.6), 0.35), (150, 430, 80, 190, (0, 0, 0.1), 0.35), (0, 200, 90, 40, (0, 0, 0.1), 0.4)], edge=3)
-    F(ctx, [(-104, 452), (104, 452), (138, 560), (-138, 560)], lighter(col, 0.08), [(0, 450, 120, 24, WHITE, 0.16)], edge=2.4, k=0.04)
-    F(ctx, [(-38, 70), (38, 70), (46, 150), (22, 196), (0, 206), (-22, 196), (-46, 150)], SKIN, [(0, 104, 60, 28, (0.48, 0.22, 0.18), 0.75)], edge=2)
-    for d in (-1, 1):
-        F(ctx, [(d * 44, 112), (d * 100, 120), (d * 122, 166), (d * 60, 226), (d * 8, 236), (d * 30, 190)], lighter(col, 0.10), edge=2.6)
-        L(ctx, [(d * 36, 214), (d * 42, 270), (d * 37, 318 + 4 * math.sin(t * 4 + d))], 6, (0.95, 0.96, 1))
-    if who == "guy":
+    if who in SHIRT:
+        if who == "chotu" and not WIRE[0]:                     # checked shirt
+            ctx.save()
+            sh.smooth(ctx, torso)
+            ctx.clip()
+            for k in range(-5, 6):
+                for a, w in ((0.30, 14), (0.18, 5)):
+                    ctx.rectangle(k * 70 - w / 2 + (0 if w > 6 else 22), 120, w, 480)
+                    ctx.rectangle(-200, 180 + (k + 5) * 70 - w / 2 + (0 if w > 6 else 22), 400, w)
+                    ctx.set_source_rgba(1, 0.92, 0.80, a)
+                    ctx.fill()
+            ctx.restore()
+        F(ctx, [(-38, 70), (38, 70), (46, 150), (22, 196), (0, 206), (-22, 196), (-46, 150)], SKIN, [(0, 104, 60, 28, (0.48, 0.22, 0.18), 0.75)], edge=2)
+        for d in (-1, 1):                                      # shirt collar
+            F(ctx, [(d * 30, 118), (d * 92, 128), (d * 74, 214), (d * 10, 184)], lighter(col, 0.18), edge=2.4, k=0.05)
+        for y0 in (250, 330, 410, 490):
+            O(ctx, 0, y0, 9, 9, (0.95, 0.90, 0.80), edge=1.5)
+        if who == "chotu":
+            gam = [(-30, 132), (-100, 128), (-160, 150), (-196, 210), (-204, 330), (-196, 470), (-150, 478), (-148, 330), (-140, 226), (-110, 186), (-40, 176)]
+            F(ctx, gam, (0.80, 0.20, 0.18), [(-170, 300, 30, 120, (0.4, 0.05, 0.05), 0.35)], edge=2.2, k=0.12)   # gamchha on the shoulder
+            if not WIRE[0]:
+                ctx.save()
+                sh.smooth(ctx, gam, k=0.12)
+                ctx.clip()
+                for y0 in range(150, 480, 46):
+                    ctx.rectangle(-220, y0, 200, 9)
+                    ctx.set_source_rgba(1, 0.95, 0.85, 0.75)
+                    ctx.fill()
+                for x0 in (-186, -160):
+                    ctx.rectangle(x0, 120, 7, 380)
+                    ctx.set_source_rgba(1, 0.95, 0.85, 0.55)
+                    ctx.fill()
+                ctx.restore()
+                for k in range(6):                                 # fringe
+                    L(ctx, [(-194 + 8 * k, 474), (-195 + 8 * k, 494)], 3, (0.80, 0.20, 0.18))
+    else:
+        F(ctx, [(-104, 452), (104, 452), (138, 560), (-138, 560)], lighter(col, 0.08), [(0, 450, 120, 24, WHITE, 0.16)], edge=2.4, k=0.04)
+        F(ctx, [(-38, 70), (38, 70), (46, 150), (22, 196), (0, 206), (-22, 196), (-46, 150)], SKIN, [(0, 104, 60, 28, (0.48, 0.22, 0.18), 0.75)], edge=2)
+        for d in (-1, 1):
+            F(ctx, [(d * 44, 112), (d * 100, 120), (d * 122, 166), (d * 60, 226), (d * 8, 236), (d * 30, 190)], lighter(col, 0.10), edge=2.6)
+            L(ctx, [(d * 36, 214), (d * 42, 270), (d * 37, 318 + 4 * math.sin(t * 4 + d))], 6, (0.95, 0.96, 1))
+    if who in SHIRT:
+        pass
+    elif who == "guy":
         text(ctx, "</>", 0, 382, 70, CYAN if WIRE[0] else WHITE, alpha=0.95)
     else:
         F(ctx, [(0, 416), (-42, 376), (-34, 344), (-10, 344), (0, 360), (10, 344), (34, 344), (42, 376)], (1, 0.86, 0.35), edge=2)

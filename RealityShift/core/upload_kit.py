@@ -38,10 +38,14 @@ def title_checker():
         print("[upload] yt-package/title.py not found - titles are listed unscored (install the yt-* skills to score)")
         return lambda t, _thumb: {"title": t, "score": 0, "issues": [("title.py", "not installed, unscored")],
                                   "chars": len(t)}
-    spec = importlib.util.spec_from_file_location("yt_title", path)
-    mod = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(mod)
-    return mod.check
+    try:
+        spec = importlib.util.spec_from_file_location("yt_title", path)
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod.check
+    except (PermissionError, OSError):
+        return lambda t, _thumb: {"title": t, "score": 0, "issues": [("title.py", "unreadable, unscored")],
+                                  "chars": len(t)}
 
 
 def words(s):

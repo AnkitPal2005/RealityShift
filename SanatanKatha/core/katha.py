@@ -215,6 +215,8 @@ CAP_Y = 1290
 
 
 def header(ctx, story, idx, n, tl):
+    if getattr(story, "NO_HEADER", False):           # client work: no channel name, no diya row
+        return
     text(ctx, f"~ {getattr(story, 'HEADER', CHANNEL_NAME)} ~", 540, 78, 34, GOLD_HI, font=CAPTION_FONT, bold=False, a=0.85,
          stroke=(0, 0, 0), stroke_w=6)
     x0 = 540 - (n - 1) * 42
