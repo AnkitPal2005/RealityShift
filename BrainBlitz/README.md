@@ -3,6 +3,9 @@
 Rules: `../../AGENTS.md` #16 and #20 (English only, new game/world every Short, motion from t=0,
 equations in the middle eye-zone y=950-1150).
 
+**Drawing standard (user, 21 Dec 2026):** read `DRAWING_STANDARD.md` before making any game - shaded objects
+with `core/shade.py`, a new painted world every Short, motion from frame 0, and the checks to run before "done".
+
 | Folder | What lives there |
 |---|---|
 | `core/` | Shared engine only: `lanes.py` (BODMAS lanes engine), `spot_diff.py` (spot-the-difference engine), `beats.py` + `phonk.py` (music) |
