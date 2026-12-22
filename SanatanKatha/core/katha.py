@@ -286,13 +286,13 @@ def compose(story, idx, tl):
     ctx.restore()
     g = cairo.RadialGradient(W / 2, H * 0.4, H * 0.3, W / 2, H * 0.4, H * 0.8)
     g.add_color_stop_rgba(0, 0, 0, 0, 0)
-    g.add_color_stop_rgba(1, 0.12, 0.02, 0.04, 0.55)
+    g.add_color_stop_rgba(1, 0.12, 0.02, 0.04, getattr(story, "VIGNETTE", 0.55))   # bright toon series use less
     ctx.set_source(g)
     ctx.paint()
     if getattr(story, "FULL_BLEED", False):          # the scene paints its own ground down to the bottom edge
         g = cairo.LinearGradient(0, GROUND, 0, H)
         g.add_color_stop_rgba(0, 0.06, 0.02, 0.04, 0)
-        g.add_color_stop_rgba(1, 0.06, 0.02, 0.04, 0.55)
+        g.add_color_stop_rgba(1, 0.06, 0.02, 0.04, getattr(story, "VIGNETTE", 0.55))
         ctx.rectangle(0, GROUND, W, H)
         ctx.set_source(g)
         ctx.fill()
@@ -307,7 +307,7 @@ def compose(story, idx, tl):
         rgba(ctx, (0.1, 0.02, 0.04), 0.96)
         ctx.fill()
     header(ctx, story, idx, len(story.SPEC), tl)
-    caption(ctx, sc, tl, story.HOT)
+    getattr(story, "CAPTION_FN", caption)(ctx, sc, tl, story.HOT)   # a series may bring its own subtitle look
     if idx and tl < 0.35 and not getattr(sc["obj"], "HARD_CUT", False):          # golden light between scenes
         glow(ctx, W / 2, H * 0.4, 1300, (1, 0.9, 0.6), 0.85 * (1 - tl / 0.35))
     return surf
