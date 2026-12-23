@@ -27,4 +27,4 @@ Known split problems (voice runs lines together; check clip lengths after splitt
 - rudra_helicopter: lines 5-7 land in one clip. Correct cuts (s): 7.0 15.55 24.63 34.72 45.52 54.69
 - pralay_missile: line 6 ends too early. Correct cuts (s): 7.55 16.07 24.49 32.35 41.43 49.96 58.0
 - s400_sudarshan: lines 7/8 shifted. Correct cuts (s): 6.33 13.54 21.9 28.79 34.61 38.93 50.0 58.70
-- pinaka_er_rocket: scene 4 is 16.6 s and scene 5 is 4.4 s - one cut is off, not fixed yet
+- pinaka_er_rocket: line 4 runs into scene 5. Correct cuts (s): 5.95 15.16 25.52 35.26 46.44 57.87
