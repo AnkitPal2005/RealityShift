@@ -23,7 +23,8 @@ from the project folder (RS = `RealityShift/`, DR = `SanatanKatha/`).
 | 6560 | bhishma_vs_parashuram | DR (already rendered) |
 | 5837 | parashuram_ram | DR (already rendered) |
 
-Known split problems (voice runs lines together; check clip lengths after splitting):
+Known split problems (voice runs lines together). For these 4, after `--kiki-split`, run from the repo root:
+`python fixcut.py RealityShift <short>` - it reads the correct cuts below and rewrites the clips. Then render.
 - rudra_helicopter: lines 5-7 land in one clip. Correct cuts (s): 7.0 15.55 24.63 34.72 45.52 54.69
 - pralay_missile: line 6 ends too early. Correct cuts (s): 7.55 16.07 24.49 32.35 41.43 49.96 58.0
 - s400_sudarshan: lines 7/8 shifted. Correct cuts (s): 6.33 13.54 21.9 28.79 34.61 38.93 50.0 58.70
