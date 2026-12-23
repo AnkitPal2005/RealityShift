@@ -350,7 +350,7 @@ def run(name, eng=None):
     upload_kit.build(story, final, total)
     from core.policy import MAX_SECONDS, MAX_WORDS
     lim = getattr(story, "LENGTH_TEST_SECONDS", MAX_SECONDS)   # one-off user-approved length test may raise it
-    if total > lim:   # LENGTH LOCK (user, 23 Nov 2026): a Short over 45 s is never "done"
+    if total > lim:   # LENGTH LOCK (user, 22 Dec 2026): a Short over 60 s is never "done"
         raise SystemExit(f"[LENGTH LOCK] FAILED: {final.name} is {total:.1f}s - max {lim:.0f}s. "
                          f"Cut the script (<= {MAX_WORDS} words) and record the voice again. Do NOT upload this file.")
     return final

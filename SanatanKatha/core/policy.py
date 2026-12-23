@@ -40,8 +40,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent   # the SanatanKatha folder
 HISTORY = ROOT / "data" / "policy_history.json"
 MAX_OVERLAP = 0.25   # share of this script's 4-word phrases allowed to appear in any other Short
-MAX_SECONDS = 45.0      # LENGTH LOCK (user, 23 Nov 2026): story must finish, no rushing; 30-45 s, never over 45 s
-MAX_WORDS = 120         # spoken Hindi words that fit in 45 s of KikiVoice
+MAX_SECONDS = 60.0      # LENGTH LOCK (user, 22 Dec 2026, was 45 s since 23 Nov): full ~60 s stories, never over 60 s
+MAX_WORDS = 185         # spoken Hindi words that fit in 60 s of KikiVoice (user pace ~0.31 s/word: Angad 142 words = 44.7 s)
 MAX_LAYOUT_RUN = 2   # Shorts in a row allowed on the same screen layout
 CTA_DEVICES = {"subscribe_badge", "cursor_click", "comment_bubble", "bell"}
 OPENING_WORDS = 4    # this many opening words may not match any of the last OPENING_LOOKBACK Shorts

@@ -26,3 +26,7 @@ data/growth/reports/
 
 # Reference voiceovers from other creators (style study only, never commit)
 data/voice_samples/
+
+# Incoming KikiVoice recordings (moved into output/work/<katha>/files/ before rendering)
+SanatanKatha/voice_inbox/*
+!SanatanKatha/voice_inbox/README.md

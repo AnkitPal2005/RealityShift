@@ -118,10 +118,14 @@ def vidurani(ctx, x, y, s, t, mood="smile", **kw):
 # =============================================================================
 # Men
 # =============================================================================
+# who wears the royal kavach + cape (a katha may add its own kings, e.g. Ravan)
+KINGS = {"duryodhan"}
+
+
 def purush(ctx, x, y, s, t, who, mood="calm", joints=None, kinds=("relaxed", "relaxed"), front=None, down=False, flip=False, a=1.0, shiver=0.0, robe=None, border=None, **face):
     """robe / border recolour a commoner's cloth (default: Vidur's cream with an orange edge)."""
     CLOTH = robe or CREAM
-    king = who == "duryodhan"
+    king = who in KINGS
     skin = p.CAST[who][0]
 
     def draw():

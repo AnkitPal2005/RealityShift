@@ -29,7 +29,7 @@ TAG_LIMIT = 500        # YouTube: total characters across all tags
 MAX_TAGS = 15          # yt-seo: past this it's stuffing
 DESC_LIMIT = 5000
 SHOWN_HASHTAGS = 3     # the first three show above the title
-SHORTS_MAX = 45        # LENGTH LOCK (user, 23 Nov 2026): Divya Rahasya Shorts must be <= 45 s
+SHORTS_MAX = 60        # LENGTH LOCK (user, 22 Dec 2026, was 45 s): Divya Rahasya Shorts must be <= 60 s
 
 
 def title_checker():

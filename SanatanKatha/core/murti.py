@@ -685,6 +685,15 @@ def white_beard(ctx):
         form(ctx, [(0, 26), (d * 14, 26), (d * 30, 38), (d * 24, 40), (d * 10, 35), (0, 33)], w1, w2, (0, 24), (0, 42), w=0.9)
 
 
+def dark_beard(ctx):
+    """Dharmaraj: short, neat black beard and moustache."""
+    d1, d2 = hexc("#3A2C34"), HAIR
+    form(ctx, [(-40, 10), (-38, 34), (-28, 56), (-12, 70), (0, 74), (12, 70), (28, 56), (38, 34), (40, 10), (28, 26), (12, 40), (0, 42),
+               (-12, 40), (-28, 26)], d1, d2, (-40, 20), (40, 70), w=1.0)
+    for d in (-1, 1):
+        form(ctx, [(0, 26), (d * 14, 26), (d * 28, 36), (d * 22, 38), (d * 10, 34), (0, 32)], d1, d2, (0, 24), (0, 40), w=0.8)
+
+
 def cape_fold(ctx, k, wv, light, dark):
     x0, x1 = -70 + 28 * k, -92 + 37 * k + wv
     for dx, c, w, al in ((0, dark, 8, 0.6), (-7, light, 4, 0.45)):
@@ -700,13 +709,15 @@ def hair_strand(ctx, k):
 
 
 def arjun(ctx, x, y, s, t, pose="namaste", mood="calm", down=0.0, a=1.0, shiver=0.0, back=False, flip=False, who="arjun", **face):
-    """pose: namaste | shield | stand. down = 1 on his knees. back = seen from behind. who: arjun | bhishma | karna."""
+    """pose: namaste | shield | stand. down = 1 on his knees. back = seen from behind. who: arjun | bhishma | karna | yudhishthir."""
     W1, W2, W3 = hexc("#FFFFFF"), hexc("#E4E2EE"), hexc("#8A86A8")
     blue_l, blue_b, blue_d = {"arjun": (hexc("#6AC0F2"), hexc("#1F78C4"), hexc("#0A2C58")),
                               "bhishma": (hexc("#FFFFFF"), hexc("#D4DAE6"), hexc("#6A7488")),
-                              "karna": (hexc("#FF8A5A"), hexc("#C8281E"), hexc("#4A0A0E"))}[who]
+                              "karna": (hexc("#FF8A5A"), hexc("#C8281E"), hexc("#4A0A0E")),
+                              "yudhishthir": (hexc("#CDEBFF"), hexc("#74B4E8"), hexc("#244E7E"))}[who]
     plate = {"arjun": (), "bhishma": (hexc("#E6ECF6"), hexc("#5A6680"), hexc("#FFFFFF")),
-             "karna": (hexc("#FFD75A"), hexc("#8A4A06"), hexc("#FFF6C0"))}[who]
+             "karna": (hexc("#FFD75A"), hexc("#8A4A06"), hexc("#FFF6C0")),
+             "yudhishthir": (hexc("#F6F0DE"), hexc("#9A8A60"), hexc("#FFFFFF"))}[who]
     if who == "karna":
         W2, W3 = hexc("#F08A3A"), hexc("#7A1E12")
         W1 = hexc("#FFB45A")
@@ -767,6 +778,8 @@ def arjun(ctx, x, y, s, t, pose="namaste", mood="calm", down=0.0, a=1.0, shiver=
         arjun_face(ctx, t, mood, **face)
         if who == "bhishma":
             white_beard(ctx)
+        elif who == "yudhishthir":
+            dark_beard(ctx)
         ctx.restore()
         haar(ctx, 40, 7, beads=7)
         ls, rs = (-92, -686), (92, -686)

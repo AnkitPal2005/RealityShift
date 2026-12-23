@@ -24,6 +24,13 @@ Options (add one or two a week, see the content calendar):
               glacier - ice blue on deep night navy, warm yellow highlights (Siachen, 12 Nov)
               khaki  - archival olive-khaki on dark field green, brick-red alerts (HF-24 Marut, 23 Nov)
   (16 Dec, full-frame art: FULL_BLEED = True + header clean, caption plain, transition fade; figures from figures.py)
+  (23 Dec, paper cut-out Shorts: core/papercut.py, torn-paper labels carry the text)
+              header paper - torn-paper REALITY SHIFT tag + torn scene ticks
+              caption none - no subtitles; the scene's torn-paper labels carry the words
+              transition tear - a dark paper sheet torn away upward
+              palette kraft - brown kraft paper, black ink, brick-red, mustard
+              ending paper - torn-paper question card + a paper arrow at the comment button
+              ending paperpoll - question + two torn-paper option slips that bob in turn
   ending      poll   - HAAN / NAA poll card + COMMENT KARO bubble (Chicken's Neck)
               prompt - question card with a typing comment field and an arrow at the comment button
 """
@@ -43,6 +50,8 @@ UI_CLEAR = H - 400                    # bottom 400px stay dark for the Shorts UI
 SLOTS = ("header", "caption", "transition", "palette", "ending")
 
 PALETTES = {
+    "kraft": {"ui": hexc("#E8D2A0"), "panel": (0.10, 0.07, 0.04), "alert": hexc("#D8281E"), "hi": hexc("#FFD93B"),
+              "ink": (1, 1, 1), "paper": hexc("#F2E2BE")},
     "intel": {"ui": hexc("#7FD6B8"), "panel": (0.01, 0.02, 0.03), "alert": hexc("#FF3B3B"), "hi": hexc("#FFC83D"),
               "ink": (1, 1, 1)},
     "amber": {"ui": hexc("#FFB347"), "panel": (0.035, 0.022, 0.01), "alert": hexc("#FF4D2E"), "hi": hexc("#FFE07A"),
@@ -108,7 +117,40 @@ def header_clean(ctx, idx, n, tl, dur, pal):
     text(ctx, "REALITY SHIFT", W / 2, 96, 32, (1, 1, 1), a=0.8, stroke=(0, 0, 0), stroke_w=5)
 
 
-HEADERS = {"intel": header_intel, "radar": header_radar, "clean": header_clean}
+def header_paper(ctx, idx, n, tl, dur, pal):
+    """Torn-paper channel tag top-left and one torn tick per scene (23 Dec, paper cut-out Shorts)."""
+    from core import papercut as pc
+    pc.paper_label(ctx, 250, 104, ["REALITY", "SHIFT"], red=("SHIFT",), size=40, bg=pal.get("paper", (0.95, 0.92, 0.84)), rot=-0.03, seed=3)
+    x0 = W - 60 - n * 34
+    for k in range(n):
+        rrect(ctx, x0 + k * 34, 92 + (6 if k == idx else 0) * 0, 24, 24 if k == idx else 14, 3)
+        rgba(ctx, pal["alert"] if k == idx else pal.get("paper", (0.95, 0.92, 0.84)), 0.95 if k <= idx else 0.5)
+        ctx.fill()
+
+
+def header_paper_stamp(ctx, idx, n, tl, dur, pal):
+    """Centered torn-paper channel stamp with dot progress."""
+    from core import papercut as pc
+    pc.paper_label(ctx, 240, 102, ["REALITY", "SHIFT"], red=("SHIFT",), size=38, bg=pal["hi"], rot=0.02, seed=7)
+    x0 = W - 60 - n * 30
+    for k in range(n):
+        circle(ctx, x0 + k * 30 + 10, 102, 9 if k == idx else 6, pal["alert"] if k == idx else pal["ui"], 0.95 if k <= idx else 0.4)
+
+
+def header_paper_tag(ctx, idx, n, tl, dur, pal):
+    """Torn-paper tag with thin progress strip."""
+    from core import papercut as pc
+    pc.paper_label(ctx, 250, 104, ["REALITY", "SHIFT"], red=("REALITY",), size=40, bg=pal.get("paper", (0.95, 0.92, 0.84)), rot=-0.02, seed=9)
+    rrect(ctx, 520, 96, 480, 12, 4)
+    rgba(ctx, pal["ui"], 0.25)
+    ctx.fill()
+    rrect(ctx, 520, 96, 480 * ((idx + clamp(tl / max(dur, 0.1))) / max(1, n)), 12, 4)
+    rgba(ctx, pal["alert"], 0.95)
+    ctx.fill()
+
+
+HEADERS = {"intel": header_intel, "radar": header_radar, "clean": header_clean, "paper": header_paper,
+           "paper_stamp": header_paper_stamp, "paper_tag": header_paper_tag}
 
 
 # ============================================================ captions
@@ -288,7 +330,12 @@ def caption_plain(ctx, sc, tl, accent, pal, hot):
     ctx.restore()
 
 
-CAPTIONS = {"typewriter": caption_typewriter, "chip": caption_chip, "speech": caption_speech, "plain": caption_plain}
+def caption_none(ctx, sc, tl, accent, pal, hot):
+    """No subtitles (paper cut-out Shorts): the scene's own torn-paper labels carry the words."""
+
+
+CAPTIONS = {"typewriter": caption_typewriter, "chip": caption_chip, "speech": caption_speech, "plain": caption_plain,
+            "none": caption_none, "paper_none": caption_none, "paper_off": caption_none}
 
 
 # ============================================================ transitions
@@ -338,7 +385,24 @@ def transition_fade(ctx, tl, accent, pal):
         ctx.fill()
 
 
-TRANSITIONS = {"shutter": transition_shutter, "scan": transition_scan, "fade": transition_fade}
+def transition_tear(ctx, tl, accent, pal):
+    """A dark paper sheet is torn away upward (never a blank first frame)."""
+    from core import papercut as pc
+    pc.tear_in(ctx, tl)
+
+
+def transition_paper_rip(ctx, tl, accent, pal):
+    from core import papercut as pc
+    pc.tear_in(ctx, tl, col="#1A1412", seed=31)
+
+
+def transition_paper_fold(ctx, tl, accent, pal):
+    from core import papercut as pc
+    pc.tear_in(ctx, tl, col="#101824", seed=41)
+
+
+TRANSITIONS = {"shutter": transition_shutter, "scan": transition_scan, "fade": transition_fade, "tear": transition_tear,
+               "paper_rip": transition_paper_rip, "paper_fold": transition_paper_fold}
 
 
 # ============================================================ endings (drawn by the story's last scene)
@@ -441,7 +505,79 @@ def lerp_pt(a, b, u):
     return a + (b - a) * u
 
 
-ENDINGS = {"poll": ending_poll, "prompt": ending_prompt}
+def _paper_card(ctx, w, h, col, seed=5):
+    import random
+    r = random.Random(seed)
+    pts = [(-w / 2 + w * i / 16, -h / 2 + r.uniform(-7, 7)) for i in range(17)]
+    pts += [(w / 2 + r.uniform(-7, 7), -h / 2 + h * i / 10) for i in range(1, 10)]
+    pts += [(w / 2 - w * i / 16, h / 2 + r.uniform(-7, 7)) for i in range(17)]
+    pts += [(-w / 2 + r.uniform(-7, 7), h / 2 - h * i / 10) for i in range(1, 10)]
+    for dx, dy, c, a in ((12, 14, (0.04, 0.02, 0.01), 0.5), (-5, -5, (0.98, 0.96, 0.90), 1.0), (0, 0, col, 1.0)):
+        ctx.move_to(pts[0][0] + dx, pts[0][1] + dy)
+        for x, y in pts[1:]:
+            ctx.line_to(x + dx, y + dy)
+        ctx.close_path()
+        rgba(ctx, c, a)
+        ctx.fill()
+
+
+def _paper_arrow(ctx, t, uc, pal, y):
+    if uc <= 0:
+        return
+    k = ease_out_cubic(clamp(uc / 0.4))
+    bob = 10 * math.sin(t * 6)
+    x0, y0 = 900, y + 300
+    x1, y1 = x0 + (1000 - x0) * k, y0 + 170 * k + bob
+    for w, c in ((20, (0.98, 0.96, 0.90)), (12, pal["alert"])):
+        line(ctx, [(x0, y0), (x1, y1)], c, w)
+    ang = math.atan2(y1 - y0, x1 - x0)
+    ctx.move_to(x1 + 40 * math.cos(ang), y1 + 40 * math.sin(ang))
+    for da in (2.4, -2.4):
+        ctx.line_to(x1 + 34 * math.cos(ang + da), y1 + 34 * math.sin(ang + da))
+    ctx.close_path()
+    rgba(ctx, pal["alert"])
+    ctx.fill()
+    from core import papercut as pc
+    pc.paper_label(ctx, x0 - 150, y0 - 40, ["COMMENT", "KARO"], red=("KARO",), size=46, bg=pal["hi"], rot=0.04, seed=9)
+
+
+def ending_paper(ctx, t, u, uc, pal, question=("?",), suggestions=("...",), y=600, **_):
+    """Torn-paper question card that drops in; suggestion slips pop in turn; paper arrow to the comment button."""
+    from core import papercut as pc
+    k = ease_out_cubic(clamp(pc.step(u) / 0.3))
+    ctx.save()
+    ctx.translate(540, y - (1 - k) * 300)
+    ctx.rotate(-0.025 + 0.06 * (1 - k))
+    _paper_card(ctx, 900, 520, pal.get("paper", (0.95, 0.92, 0.84)))
+    for i, q in enumerate(question[:2]):
+        text(ctx, q, 0, -140 + 100 * i, 88, (0.08, 0.06, 0.05) if i == 0 else pal["alert"], font=CAPTION_FONT, bold=False)
+    if uc > 0:
+        idx = int(uc / 1.1) % len(suggestions)
+        pc.paper_label(ctx, 0, 150, suggestions[idx].split(" "), size=58, bg=pal["hi"], rot=0.02 * (1 if idx % 2 else -1),
+                       seed=11 + idx)
+    ctx.restore()
+    _paper_arrow(ctx, t, uc, pal, y)
+
+
+def ending_paperpoll(ctx, t, u, uc, pal, question=("?",), options=("A", "B"), y=600, **_):
+    """Question on a torn card + two torn-paper option slips that bob in turn."""
+    from core import papercut as pc
+    k = ease_out_cubic(clamp(pc.step(u) / 0.3))
+    ctx.save()
+    ctx.translate(540, y - (1 - k) * 300)
+    ctx.rotate(0.02)
+    _paper_card(ctx, 900, 560, pal.get("paper", (0.95, 0.92, 0.84)), seed=7)
+    for i, q in enumerate(question[:2]):
+        text(ctx, q, 0, -170 + 96 * i, 84, (0.08, 0.06, 0.05) if i == 0 else pal["alert"], font=CAPTION_FONT, bold=False)
+    for i, opt in enumerate(options[:2]):
+        on = uc > 0 and int(t * 2) % 2 == i
+        pc.paper_label(ctx, 0, 70 + 130 * i + (-8 if on else 0), [opt], size=64,
+                       bg=pal["hi"] if on else (0.98, 0.96, 0.90), rot=(-0.04 if i == 0 else 0.03), seed=13 + i)
+    ctx.restore()
+    _paper_arrow(ctx, t, uc, pal, y)
+
+
+ENDINGS = {"poll": ending_poll, "prompt": ending_prompt, "paper": ending_paper, "paperpoll": ending_paperpoll}
 OPTIONS = {"header": HEADERS, "caption": CAPTIONS, "transition": TRANSITIONS, "palette": PALETTES, "ending": ENDINGS}
 
 

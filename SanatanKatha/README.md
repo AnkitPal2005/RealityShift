@@ -70,7 +70,7 @@ SanatanKatha/
 - **Characters speak in their own voice.** `deva` is Krishna (deep and unhurried), `char` is a teasing old man,
   and `maa` is the mother in the female voice (hi-IN-SwaraNeural).
 - **Use easy words with 2-4 light Haryanvi touches** (bhai, ghana, ib, ke kar lega).
-- **Aim for 75-90 seconds.** Barbarik came out at 99s.
+- **Aim for ~60 seconds** (LENGTH LOCK, user 22 Dec 2026: a full story, never over 60 s; was 45 s). One hook, rising stakes, a calm "sigma" power moment, a twist, a takeaway.
 - **Facts:** stories that come from folk tradition get "kehte hain" in the script and a note in the
   description. List the versions that differ in `SOURCES`.
 - **Respect:** keep the deities' correct colours and weapons, never make them comic, and show nothing graphic.
