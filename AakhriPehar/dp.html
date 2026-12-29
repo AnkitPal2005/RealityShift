@@ -1,0 +1,51 @@
+<!DOCTYPE html><html><body style="margin:0;background:#000">
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1080" viewBox="95 172 900 900">
+<defs>
+<radialGradient id="bg" cx=".5" cy=".8" r=".8"><stop offset="0" stop-color="#23406b"/><stop offset=".5" stop-color="#0e1c36"/><stop offset="1" stop-color="#03060d"/></radialGradient>
+<radialGradient id="skin" gradientUnits="userSpaceOnUse" cx="560" cy="860" r="680"><stop offset="0" stop-color="#ffc163"/><stop offset=".4" stop-color="#c97f3c"/><stop offset=".75" stop-color="#7c4a2b"/><stop offset="1" stop-color="#3f2720"/></radialGradient>
+<radialGradient id="cloth" gradientUnits="userSpaceOnUse" cx="560" cy="900" r="860"><stop offset="0" stop-color="#ffe2a8"/><stop offset=".45" stop-color="#a9a9b0"/><stop offset="1" stop-color="#39496a"/></radialGradient>
+<linearGradient id="dark" x1="0" x2="1"><stop offset="0" stop-color="#02040a"/><stop offset=".43" stop-color="#02040a" stop-opacity=".97"/><stop offset=".52" stop-color="#02040a" stop-opacity=".45"/><stop offset=".62" stop-color="#02040a" stop-opacity="0"/></linearGradient>
+<radialGradient id="glow"><stop offset="0" stop-color="#ffcf5a" stop-opacity=".85"/><stop offset=".35" stop-color="#ff9a2a" stop-opacity=".3"/><stop offset="1" stop-color="#ff8a1a" stop-opacity="0"/></radialGradient>
+<radialGradient id="red"><stop offset="0" stop-color="#ff2a1a"/><stop offset=".3" stop-color="#e0140c" stop-opacity=".6"/><stop offset="1" stop-color="#c00" stop-opacity="0"/></radialGradient>
+<filter id="sh" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#000" flood-opacity=".75"/></filter>
+<filter id="s2" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#000" flood-opacity=".6"/></filter>
+<filter id="gr"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="3"/><feColorMatrix values="0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1.4 -.45"/></filter>
+</defs>
+<rect width="1080" height="1080" fill="url(#bg)"/>
+<!-- cloth -->
+<path filter="url(#sh)" fill="url(#cloth)" d="M540 90C300 90 205 290 200 520C196 720 120 880 60 1080H1020C960 880 884 720 880 520C875 290 780 90 540 90Z"/>
+<path filter="url(#sh)" fill="#0a0d18" d="M540 165C360 165 285 320 285 510C285 730 390 900 540 900C690 900 795 730 795 510C795 320 720 165 540 165Z"/>
+<g fill="none" stroke="#1a2440" stroke-opacity=".55" stroke-width="7" stroke-linecap="round"><path d="M835 450C840 640 880 800 940 960"/><path d="M700 150C790 220 830 330 838 400"/><path d="M800 760C820 860 850 940 880 1010"/></g>
+<!-- hair -->
+<path fill="#c9ccd6" d="M540 190C400 190 315 300 312 450C380 330 460 285 540 270C620 285 700 330 768 450C765 300 680 190 540 190Z"/>
+<g stroke="#7e8498" stroke-width="5" fill="none"><path d="M550 200C640 215 720 290 755 400"/><path d="M548 225C630 245 690 290 735 365"/></g>
+<!-- face -->
+<path filter="url(#sh)" fill="url(#skin)" d="M540 262C405 285 322 385 322 520C322 640 372 730 425 790C465 838 500 862 540 862C580 862 615 838 655 790C708 730 758 640 758 520C758 385 675 285 540 262Z"/>
+<!-- wrinkles -->
+<g fill="none" stroke="#3a1d14" stroke-width="7" stroke-linecap="round" stroke-opacity=".8"><path d="M560 335Q640 325 700 385"/><path d="M560 370Q630 360 690 412"/><path d="M575 402Q620 396 660 420"/><path d="M722 500L748 484M724 520L752 518M718 542L746 554"/><path d="M590 590Q650 625 705 585"/><path d="M604 612Q650 640 694 615"/><path d="M598 640Q668 670 690 745"/><path d="M700 640Q712 690 690 730"/></g>
+<!-- eye -->
+<path fill="#1c0d0a" d="M568 505C590 445 690 440 722 508C695 575 600 580 568 505Z"/>
+<path filter="url(#s2)" fill="#fff3d6" d="M580 507C602 458 682 455 709 510C685 562 608 565 580 507Z"/>
+<circle cx="640" cy="509" r="11" fill="#0a0303"/>
+<g stroke="#b3261a" stroke-width="3" fill="none"><path d="M588 508L606 502L614 507"/><path d="M702 510L684 517L674 512"/><path d="M690 530L676 526"/></g>
+<path d="M556 474Q640 442 738 418" fill="none" stroke="#d9d9de" stroke-width="15" stroke-linecap="round"/>
+<!-- nose, bindi mark, nose ring -->
+<path d="M540 470C552 540 580 590 584 622C586 650 560 656 540 656Z" fill="#8a4f28"/><path d="M545 645Q565 630 582 640" stroke="#2a120c" stroke-width="8" fill="none" stroke-linecap="round"/>
+
+<!-- grin -->
+<path fill="#160505" d="M400 690Q540 745 712 662Q690 800 540 804Q425 800 400 690Z"/>
+<g fill="#ecd9a6"><path d="M546 728L578 725L574 757L550 759Z"/><path d="M584 724L612 718L607 746L588 751Z"/><path d="M645 707L668 698L660 727L648 731Z"/><path d="M556 798L582 795L578 773L560 774Z"/><path d="M618 783L640 770L632 752L616 762Z"/></g>
+<path d="M400 690Q540 745 712 662" fill="none" stroke="#4a1a14" stroke-width="10" stroke-linecap="round"/>
+<path d="M706 640Q728 660 716 688" fill="none" stroke="#3a1d14" stroke-width="7" stroke-linecap="round"/>
+<!-- darkness -->
+<rect width="1080" height="1080" fill="url(#dark)"/>
+<circle cx="438" cy="509" r="60" fill="url(#red)"/><circle cx="438" cy="509" r="9" fill="#ffd0b0"/>
+<!-- diya -->
+<circle cx="540" cy="870" r="330" fill="url(#glow)"/>
+<path filter="url(#sh)" fill="#a8481f" d="M350 925Q540 965 730 925Q700 1040 540 1044Q380 1040 350 925Z"/>
+<ellipse cx="540" cy="927" rx="190" ry="27" fill="#e07a35"/><ellipse cx="540" cy="929" rx="160" ry="17" fill="#4a1a0c"/>
+<path d="M400 985Q540 1020 680 985" stroke="#ffc163" stroke-width="7" fill="none" stroke-dasharray="4 17" stroke-linecap="round"/>
+<path filter="url(#s2)" fill="#ff8a1f" d="M540 772C575 835 594 865 585 898C578 925 502 925 495 898C486 865 520 835 540 772Z"/>
+<path fill="#ffd34d" d="M541 812C562 855 573 875 567 898C560 916 520 916 513 898C507 875 526 855 541 812Z"/><path fill="#fffbe0" d="M541 860C552 880 556 890 552 902C547 911 533 911 529 902C525 890 532 880 541 860Z"/>
+<rect width="1080" height="1080" filter="url(#gr)" opacity=".16" style="mix-blend-mode:overlay"/>
+</svg></body></html>

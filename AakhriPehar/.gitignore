@@ -1,0 +1,5 @@
+# Renders and generated audio stay on the PC
+*.mp4
+*.wav
+*.mp3
+*.png
