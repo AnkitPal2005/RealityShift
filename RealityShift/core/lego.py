@@ -538,7 +538,7 @@ def _paper_arrow(ctx, t, uc, pal, y):
     rgba(ctx, pal["alert"])
     ctx.fill()
     from core import papercut as pc
-    pc.paper_label(ctx, x0 - 150, y0 - 40, ["COMMENT", "KARO"], red=("KARO",), size=46, bg=pal["hi"], rot=0.04, seed=9)
+    pc.paper_label(ctx, x0 - 90, y0 + 4, ["COMMENT", "KARO"], red=("KARO",), size=46, bg=pal["hi"], rot=0.04, seed=9)
 
 
 def ending_paper(ctx, t, u, uc, pal, question=("?",), suggestions=("...",), y=600, **_):

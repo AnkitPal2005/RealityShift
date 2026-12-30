@@ -1242,6 +1242,8 @@ def render(story, engine: str) -> Path:
             if max_gap is not None:
                 audio, starts = tighten_pauses(audio, starts, max_gap=max_gap)
         dur = max(len(audio) / SR, 1 / FPS) + tail_pad  # audio-first: the clip sets the scene length
+        if i == len(script) - 1:
+            dur += getattr(story, "END_HOLD", 0.0)     # extra seconds on the closing picture (music only)
         SCENES.append({"key": key, "obj": scene_classes[key](), "start": t, "dur": dur,
                        "captions": align(chunks, starts, len(audio) / SR)})
         voice_tracks.append((t, audio))
